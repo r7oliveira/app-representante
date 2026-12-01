@@ -12580,6 +12580,33 @@ async function gerarPDFListaDia(diaLabel) {
     if (valor > 0) { doc.setFont('helvetica', 'bold'); doc.setFontSize(fNome > 9.5 ? 9.5 : 8.5); doc.setTextColor(...TX); doc.text((valor).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), x1 + 1, base); }
   };
 
+  // ícones de situação: ✓ já atendida (verde) · ↻ remarcada (âmbar). Desenhados com traços, sem depender de fonte.
+  const VDI = [47, 125, 90], AMI = [176, 125, 30];
+  const iconeStatus = (tipo, cx, cy, r) => {
+    const cor = tipo === 'ok' ? VDI : AMI;
+    doc.setFillColor(...cor); doc.circle(cx, cy, r, 'F');
+    doc.setDrawColor(255, 255, 255); doc.setLineWidth(Math.max(0.35, r * 0.2));
+    if (tipo === 'ok') {
+      doc.line(cx - r * 0.5, cy + r * 0.05, cx - r * 0.12, cy + r * 0.42);
+      doc.line(cx - r * 0.12, cy + r * 0.42, cx + r * 0.52, cy - r * 0.38);
+    } else {
+      // seta circular (remarcada): arco aberto + ponta da seta
+      const R = r * 0.5, n = 10;
+      let px = null, py = null;
+      for (let k = 0; k <= n; k++) {
+        const ang = (-60 + k * (300 / n)) * Math.PI / 180;
+        const x = cx + R * Math.cos(ang), yv = cy + R * Math.sin(ang);
+        if (px !== null) doc.line(px, py, x, yv);
+        px = x; py = yv;
+      }
+      const a0 = -60 * Math.PI / 180, ex = cx + R * Math.cos(a0), ey = cy + R * Math.sin(a0);
+      doc.line(ex, ey, ex + r * 0.42, ey - r * 0.02);
+      doc.line(ex, ey, ex + r * 0.08, ey + r * 0.4);
+    }
+  };
+  const rIcone = Math.max(1.5, Math.min(2.2, rowH / 2 - 0.9));
+  let temStatus = { ok: false, rem: false };
+
   let totPix = 0, totDin = 0;
   lista.forEach((c, i) => {
     if (y + rowH > LIM - RESERVA + 0.5) { doc.addPage(); y = cabecalhoColunas(16); }
@@ -12587,7 +12614,9 @@ async function gerarPDFListaDia(diaLabel) {
     const base = y + rowH / 2 + fNome * 0.12;
     doc.setFont('helvetica', 'normal'); doc.setFontSize(Math.max(7, fNome - 2)); doc.setTextColor(...TX2); doc.text(String(i + 1), xNum, base);
     doc.setFont('helvetica', 'bold'); doc.setFontSize(Math.max(7.5, fNome - 1)); doc.setTextColor(...CH); doc.text(c.horarioMelhor || '--:--', xHora, base);
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(fNome); doc.setTextColor(...TX); doc.text(cortar(c.nome, xPix - xNome - 3), xNome, base);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(fNome); doc.setTextColor(...TX); doc.text(cortar(c.nome, xPix - xNome - 11), xNome, base);
+    const _rem = !!(c.remarcarSemana || c.remarcarMes), _ok = !_rem && c.status === 'concluida';
+    if (_rem || _ok) { iconeStatus(_rem ? 'rem' : 'ok', xPix - 4.5, y + rowH / 2, rIcone); if (_rem) temStatus.rem = true; else temStatus.ok = true; }
     const sp = (c.recebido || 0) > 0 ? splitRecebido(c) : { pix: 0, din: 0 };
     totPix += sp.pix; totDin += sp.din;
     celulaPag(xPix, y, sp.pix); celulaPag(xDin, y, sp.din);
@@ -12605,6 +12634,12 @@ async function gerarPDFListaDia(diaLabel) {
     if (valor > 0) { doc.setFont('helvetica', 'bold'); doc.setTextColor(...TX); doc.text(valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), x + 18, base); }
   };
   total(xPix, totPix); total(xDin, totDin);
+  if (temStatus.ok || temStatus.rem) {
+    let lx = M + 34;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(...TX2);
+    if (temStatus.ok) { iconeStatus('ok', lx + 1.8, base - 1, 1.8); doc.text('já atendida', lx + 5, base); lx += 5 + doc.getTextWidth('já atendida') + 4; }
+    if (temStatus.rem) { iconeStatus('rem', lx + 1.8, base - 1, 1.8); doc.text('remarcada', lx + 5, base); }
+  }
 
   _rodapePDFConsultoras(doc, W, M, sem.regiao);
   const dd = dataDia ? String(dataDia.getDate()).padStart(2, '0') + '-' + String(dataDia.getMonth() + 1).padStart(2, '0') : 'sem-dia';
