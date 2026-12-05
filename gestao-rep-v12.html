@@ -1055,6 +1055,23 @@ html[data-tema="claro"] body:has(#view-gerenciar.active) .nav-item{color:#8A8A86
 html[data-tema="claro"] body:has(#view-gerenciar.active) .nav-item.active{background:#F6EFE0!important;color:#906538!important;box-shadow:none!important;}
 html[data-tema="claro"] #view-gerenciar .ac-ficha .ger-btn{background:#FFFFFF!important;border:1px solid #EAE8E3!important;color:#906538!important;}
 html[data-tema] #view-gerenciar #gerFiltrosRow{display:none!important;}
+
+/* Ficha do kit (cadastro) */
+.fk-hint{font-size:12px;font-weight:500;color:var(--ink-3);margin:-4px 0 12px;line-height:1.35;}
+.fk-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.fk-f{margin-bottom:12px;min-width:0;}
+.fk-f span{display:flex;align-items:center;gap:6px;font-size:12px;line-height:1.2;}
+.fk-f textarea{font-size:14px!important;padding:10px 12px!important;resize:none;}
+.fk-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0;}
+.fk-dot.fk-ok{background:#23834D;} .fk-dot.fk-no{background:#B85A55;}
+.fk-tams{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+.fk-tam{position:relative;display:flex;align-items:center;justify-content:center;height:46px;border-radius:14px;border:1.5px solid var(--border);background:white;cursor:pointer;color:var(--ink-2);font-family:var(--font);}
+.fk-tam b{font-size:15px;font-weight:800;}
+.fk-tam input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer;}
+.fk-tam:has(input:checked){background:var(--rose);border-color:var(--rose);color:#fff;box-shadow:0 4px 12px rgba(144,101,56,.25);}
+html:not([data-tema="claro"]) .fk-tam{background:#242424;border-color:#353535;color:#E8E6E0;}
+html:not([data-tema="claro"]) .fk-tam:has(input:checked){background:#C9A96E;border-color:#C9A96E;color:#17130B;}
+@media (max-width:340px){.fk-duo{grid-template-columns:1fr;}}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -3566,18 +3583,21 @@ html[data-tema] #view-gerenciar #gerFiltrosRow{display:none!important;}
 
     <div class="cm-sec">
       <div class="cm-sec-t">Ficha do kit</div>
-      <label class="field"><span>Vende mais (colocar mais) · um item por linha</span><textarea id="cFichaMais" rows="3" placeholder="EX.:&#10;LEGGING&#10;SUTIÃ SEM BOJO"></textarea></label>
-      <label class="field"><span>Não colocar ou vende pouco · um item por linha</span><textarea id="cFichaNao" rows="3" placeholder="EX.:&#10;MOLETOM&#10;VESTIDOS"></textarea></label>
-      <div class="field"><span>Tamanhos mais vendidos</span>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <label style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--ink);"><input type="checkbox" name="cFichaTam" value="P" style="width:18px;height:18px;"> P</label>
-          <label style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--ink);"><input type="checkbox" name="cFichaTam" value="M" style="width:18px;height:18px;"> M</label>
-          <label style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--ink);"><input type="checkbox" name="cFichaTam" value="G" style="width:18px;height:18px;"> G</label>
-          <label style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--ink);"><input type="checkbox" name="cFichaTam" value="GG" style="width:18px;height:18px;"> GG</label>
-          <label style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--ink);"><input type="checkbox" name="cFichaTam" value="XG" style="width:18px;height:18px;"> XG</label>
+      <div class="fk-hint">Esses dados saem preenchidos na ficha em PDF da consultora.</div>
+      <div class="fk-duo">
+        <label class="field fk-f"><span><i class="fk-dot fk-ok"></i>Vende mais</span><textarea id="cFichaMais" rows="3" placeholder="Um item por linha"></textarea></label>
+        <label class="field fk-f"><span><i class="fk-dot fk-no"></i>Não colocar</span><textarea id="cFichaNao" rows="3" placeholder="Ou vende pouco · um item por linha"></textarea></label>
+      </div>
+      <div class="field" style="margin-bottom:14px;"><span>Tamanhos mais vendidos</span>
+        <div class="fk-tams">
+          <label class="fk-tam"><input type="checkbox" name="cFichaTam" value="P"><b>P</b></label>
+          <label class="fk-tam"><input type="checkbox" name="cFichaTam" value="M"><b>M</b></label>
+          <label class="fk-tam"><input type="checkbox" name="cFichaTam" value="G"><b>G</b></label>
+          <label class="fk-tam"><input type="checkbox" name="cFichaTam" value="GG"><b>GG</b></label>
+          <label class="fk-tam"><input type="checkbox" name="cFichaTam" value="XG"><b>XG</b></label>
         </div>
       </div>
-      <label class="field" style="margin-bottom:0;"><span>Observações da ficha</span><textarea id="cFichaObs" rows="3" placeholder="Anotações para a montagem do kit"></textarea></label>
+      <label class="field" style="margin-bottom:0;"><span>Observações da ficha</span><textarea id="cFichaObs" rows="2" placeholder="Anotações para a montagem do kit"></textarea></label>
     </div>
 
     <div class="cm-sec">
