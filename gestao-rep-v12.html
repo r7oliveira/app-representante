@@ -7241,6 +7241,7 @@ function primeiroAtendimentoDela(c, semAtual) {
 // Conta como "Nova" quem foi atendida e (a) foi marcada como "Consultora nova - 1ª sacola" ou "Consultora nova - já vende"
 // OU (b) este é o primeiro atendimento concluído dela em toda a história — e não foi marcada como inativa.
 function contaComoNova(c, semAtual) {
+  if (c.remarcarMes && !c.parouDeVender) return true;   // remarcada para o mês continua na mesma semana: entra junto em "Novas"
   if (!foiAtendida(c) || c.parouDeVender) return false;
   return !!c.consultoraNova || !!c.consultoraNovaJaVende || primeiroAtendimentoDela(c, semAtual);
 }
