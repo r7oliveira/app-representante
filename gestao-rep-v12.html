@@ -12675,7 +12675,11 @@ async function gerarPDFListaDia(diaLabel) {
   };
   let y = cabecalhoColunas(29);
   const RESERVA = 16;                                              // espaço do total no fim
-  const disponivel = (LIM - RESERVA) - y;
+  // "Todos os dias": uma faixa de título por dia (melhor dia salvo), ex.: "Quarta-feira · 03 de dezembro · 5 consultoras"
+  const BH = 6.5;
+  const diaDe = c => c.diaMelhor || 'Sem dia definido';
+  const nGrupos = todosDias ? new Set(lista.map(diaDe)).size : 0;
+  const disponivel = (LIM - RESERVA) - y - nGrupos * BH;
   const rowH = Math.max(4.9, Math.min(10.5, disponivel / lista.length));   // cabem até ~49 consultoras numa folha só
   const fNome = rowH >= 9 ? 11 : rowH >= 7 ? 9.5 : rowH >= 5.6 ? 8 : 7;
 
@@ -12718,9 +12722,22 @@ async function gerarPDFListaDia(diaLabel) {
   let temStatus = { ok: false, rem: false };
 
   let totPix = 0, totDin = 0;
+  let kGrupo = 0;
   lista.forEach((c, i) => {
-    if (y + rowH > LIM - RESERVA + 0.5) { doc.addPage(); y = cabecalhoColunas(16); }
-    if (i % 2 === 0) { doc.setFillColor(...NEU); doc.rect(M, y, W - M * 2, rowH, 'F'); }
+    const novoDia = todosDias && (i === 0 || diaDe(c) !== diaDe(lista[i - 1]));
+    if (novoDia) kGrupo = 0;
+    if (y + rowH + (novoDia ? BH : 0) > LIM - RESERVA + 0.5) { doc.addPage(); y = cabecalhoColunas(16); }
+    if (novoDia) {
+      const dtG = dataDoDiaDaSemana(sem, c.diaMelhor);
+      const qG = lista.filter(x => diaDe(x) === diaDe(c)).length;
+      doc.setFillColor(...CH); doc.rect(M, y, W - M * 2, BH - 0.8, 'F');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(255, 255, 255);
+      doc.text(diaDe(c) + (dtG ? '  ·  ' + dtG.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long' }) : ''), M + 2, y + 3.9);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8);
+      doc.text(qG + (qG === 1 ? ' consultora' : ' consultoras'), W - M - 2, y + 3.9, { align: 'right' });
+      y += BH;
+    }
+    if (kGrupo++ % 2 === 0) { doc.setFillColor(...NEU); doc.rect(M, y, W - M * 2, rowH, 'F'); }
     const base = y + rowH / 2 + fNome * 0.12;
     doc.setFont('helvetica', 'normal'); doc.setFontSize(Math.max(7, fNome - 2)); doc.setTextColor(...TX2); doc.text(String(i + 1), xNum, base);
     doc.setFont('helvetica', 'bold'); doc.setFontSize(Math.max(7.5, fNome - 1)); doc.setTextColor(...CH); doc.text(c.horarioMelhor || '--:--', xHora, base);
