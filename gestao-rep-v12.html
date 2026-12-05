@@ -10695,6 +10695,12 @@ function consRenderChips() {
   document.querySelectorAll('#modalConsultora .chip-op').forEach(b => b.classList.toggle('on', window._consChip[b.dataset.g] === b.dataset.v));
 }
 // Tira rótulos que a leitura por IA às vezes copia junto do endereço ("..., NÚMERO:", "Nº 123", "Rua:" etc.)
+// "SAPIRANGA/RS" → cidade "SAPIRANGA" + UF "RS"
+function separarCidadeUF(txt) {
+  const t = String(txt || '').trim();
+  const m = t.match(/^(.*?)\s*[\/\-,]\s*([A-Za-z]{2})\s*$/);
+  return m && m[1] ? { cidade: m[1].trim(), uf: m[2].toUpperCase() } : { cidade: t, uf: '' };
+}
 function limparRotuloEndereco(end) {
   let t = String(end || '');
   t = t.replace(/\b(?:n[úu]mero|n[º°o]\.?|num\.?)\s*:?\s*(\d+[A-Za-z]?)/gi, ', $1');      // "NÚMERO: 123" → ", 123"
@@ -11150,7 +11156,8 @@ async function extrairFotoConsultora(input) {
     if (json.cpf) document.getElementById('cCpf').value = json.cpf;
     if (json.endereco) { const se = consSepararEndereco(json.endereco); document.getElementById('cRua').value = toUp(se.rua); document.getElementById('cNumero').value = toUp(se.numero); }
     if (json.bairro) document.getElementById('cBairro').value = toUp(json.bairro);
-    if (json.cidade) document.getElementById('cCidade').value = toUp(json.cidade);
+    if (json.cidade) { const cu = separarCidadeUF(json.cidade); document.getElementById('cCidade').value = toUp(cu.cidade); if (cu.uf) document.getElementById('cUf').value = cu.uf; }
+    if (json.uf && !document.getElementById('cUf').value) document.getElementById('cUf').value = String(json.uf).trim().toUpperCase().slice(0, 2);
     if (json.dataNascimento) {
       // Converte DD-MM-AAAA para AAAA-MM-DD (formato do input date)
       const partes = json.dataNascimento.replace(/\//g,'-').split('-');
@@ -13419,7 +13426,7 @@ function editarConsultora(id) {
   set('cCep', c.cep);
   const sep = c.rua ? { rua: c.rua, numero: c.numero } : consSepararEndereco(c.endereco);
   set('cRua', sep.rua); set('cNumero', sep.numero); set('cComplemento', c.complemento);
-  set('cBairro', c.bairro); set('cCidade', c.cidade); set('cUf', c.uf);
+  { const cu = separarCidadeUF(c.cidade); set('cBairro', c.bairro); set('cCidade', cu.cidade); set('cUf', c.uf || cu.uf); }
   set('cDia', c.diaMelhor); set('cHorario', c.horarioMelhor);
   set('cRotaObs', c.rotaObs);
   set('cFichaMais', c.fichaMais); set('cFichaNao', c.fichaNao); set('cFichaObs', c.fichaObs);
