@@ -1035,6 +1035,26 @@ html[data-tema] #view-gerenciar .at-tit2{margin-top:16px;}
 
 html[data-tema] .ac-ficha{padding:0 14px 14px;}
 html[data-tema] .ac-ficha .ger-btn{width:100%;justify-content:center;height:42px;font-size:14px;}
+
+/* ===== CONSULTORAS · mesmo acabamento da tela de Atendimentos (modo claro) ===== */
+html[data-tema="claro"] #view-gerenciar,html[data-tema="claro"] #view-gerenciar .scroll-body{background:#F7F7F5!important;}
+html[data-tema="claro"] #view-gerenciar{--border:#EAE8E3;--rose:#906538;--ink:#191919;--ink-3:#777777;--white:#FFFFFF;--surface:#FFFFFF;}
+html[data-tema="claro"] #view-gerenciar .tile-resumo,html[data-tema="claro"] #view-gerenciar #gerSecaoRegioes{background:#FFFFFF!important;border:1px solid #EAE8E3!important;border-radius:20px!important;box-shadow:0 6px 22px rgba(25,25,25,.06)!important;}
+html[data-tema="claro"] #view-gerenciar .tile-resumo .tile-num{color:#191919!important;}
+html[data-tema="claro"] #view-gerenciar .tile-resumo .tile-lbl{color:#191919!important;}
+html[data-tema="claro"] #view-gerenciar .tile-resumo .tile-sub{color:#777777!important;}
+html[data-tema="claro"] #view-gerenciar #gerRegioesRow > *{background:#FFFFFF;border-color:#EAE8E3;}
+html[data-tema="claro"] #view-gerenciar #gerRegioesRow > [style*="var(--rose-light)" i],html[data-tema="claro"] #view-gerenciar #gerRegioesRow > .on{background:#F4EAD2!important;border-color:#906538!important;}
+html[data-tema="claro"] #view-gerenciar #buscaConsultorasGlobal{background:#FFFFFF!important;border:1px solid #EAE8E3!important;border-radius:999px!important;padding:12px 40px 12px 40px!important;font-size:14px!important;box-shadow:0 2px 8px rgba(25,25,25,.04);}
+html[data-tema="claro"] #view-gerenciar #buscaConsultorasGlobal::placeholder{color:#777777;}
+html[data-tema="claro"] #view-gerenciar #gerAcoesTopo .ger-btn:not(.pri){background:#FFFFFF!important;border:1px solid #EAE8E3!important;color:#906538!important;box-shadow:0 2px 8px rgba(25,25,25,.04);border-radius:16px;}
+html[data-tema="claro"] #view-gerenciar #gerAcoesTopo .ger-btn.pri{background:#906538!important;border:0!important;color:#FFFFFF!important;border-radius:16px;box-shadow:0 8px 18px rgba(144,101,56,.28);}
+html[data-tema="claro"] #view-gerenciar .cons-card{background:#FFFFFF!important;border:1px solid #EAE8E3!important;box-shadow:0 4px 16px rgba(25,25,25,.05)!important;border-radius:20px;}
+html[data-tema="claro"] body:has(#view-gerenciar.active) .bottom-nav{background:#FFFFFF!important;border-top:1px solid #EAE8E3!important;}
+html[data-tema="claro"] body:has(#view-gerenciar.active) .nav-item{color:#8A8A86!important;}
+html[data-tema="claro"] body:has(#view-gerenciar.active) .nav-item.active{background:#F6EFE0!important;color:#906538!important;box-shadow:none!important;}
+html[data-tema="claro"] #view-gerenciar .ac-ficha .ger-btn{background:#FFFFFF!important;border:1px solid #EAE8E3!important;color:#906538!important;}
+html[data-tema] #view-gerenciar #gerFiltrosRow{display:none!important;}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -2821,7 +2841,7 @@ html[data-tema] .ac-ficha .ger-btn{width:100%;justify-content:center;height:42px
     <div class="at-tit">Buscar consultora</div>
     <div style="margin:0 0 16px;position:relative;">
       <input type="text" id="buscaConsultorasGlobal" oninput="renderGerenciar()" placeholder="Buscar consultora em todos os setores..." style="width:100%;border:1.5px solid var(--border);border-radius:12px;padding:10px 36px 10px 36px;font-size:13px;font-family:var(--font);color:var(--ink);background:white;outline:none;box-sizing:border-box;">
-      <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--ink-3);">🔍</span>
+      <span class="ap-lupa" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);display:flex;color:var(--rose);pointer-events:none;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
       <button type="button" id="buscaConsultorasGlobalLimpar" onclick="document.getElementById('buscaConsultorasGlobal').value='';renderGerenciar();" style="display:none;position:absolute;right:8px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;border:none;background:var(--border);color:var(--ink-3);font-size:13px;font-weight:700;cursor:pointer;align-items:center;justify-content:center;">✕</button>
     </div>
 
@@ -12568,6 +12588,7 @@ function renderGerenciar() {
     ['debito', 'Com débito', c => debDe[c.id] > 0],
     ['novas', 'Novas', c => !!c.novaConsultora],
   ];
+  window._gerFiltro = '';   // a barra Filtrar / Com débito / Novas ficou oculta: garante que nenhum filtro fique ativo sem aparecer
   const filtroAtivo = FILTROS.some(f => f[0] === window._gerFiltro) ? window._gerFiltro : '';   // '' = sem filtro (tocar de novo no marcado desmarca)
   const icF = {
     debito: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
