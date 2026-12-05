@@ -858,6 +858,47 @@ html[data-tema] .bottom-nav{display:grid!important;grid-template-columns:repeat(
 html[data-tema] .nav-item{flex:none;min-width:0;width:100%;padding:6px 0 5px!important;font-size:clamp(9px,2.45vw,10.5px)!important;letter-spacing:0!important;white-space:nowrap;overflow:hidden;gap:3px!important;}
 html[data-tema] .nav-item svg{width:22px!important;height:22px!important;}
 html[data-tema="escuro"] .nav-item.active{background:#C9A96E!important;color:#17130B!important;}
+
+/* ══════ RELATÓRIO: cartões individuais, resumo e filtros ══════ */
+:root{--rel-pix:#8A0038;--rel-ok:#1F8A4C;--rel-bad:#B3362F;--rel-amb:#B07D1E;}
+html:not([data-tema="claro"]){--rel-pix:#F08AB0;--rel-ok:#3ECF8E;--rel-bad:#F87171;--rel-amb:#E0B25A;}
+.rel-sum{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:12px;}
+.rel-sum-tit{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin-bottom:10px;}
+.rel-sum-tit em{font-style:normal;color:var(--rel-amb);letter-spacing:.04em;}
+.rel-sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.rel-sum-it{background:var(--surface);border-radius:12px;padding:9px 11px;min-width:0;}
+.rel-sum-it span{display:block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2);margin-bottom:3px;}
+.rel-sum-it b{display:block;font-size:16px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.rel-sum-it b small{font-size:10px;font-weight:600;color:var(--ink-2);}
+.rel-sum-sem{margin-top:10px;font-size:11px;color:var(--ink-2);line-height:1.5;}
+.rel-sum-sem b{color:var(--ink);}
+.rel-pago{color:var(--rel-ok)!important;}.rel-deb{color:var(--rel-bad)!important;}.rel-pix{color:var(--rel-pix)!important;}.rel-zero{color:var(--ink-3)!important;}
+.rel-filtros{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+html body .rel-filtros select{font-size:13.5px!important;padding:10px 8px!important;text-overflow:ellipsis;}
+.rel-filtros select{width:100%;min-width:0;padding:10px 10px;font-size:14px;font-family:var(--font);border:1.5px solid var(--border);border-radius:10px;background:var(--white);color:var(--ink);}
+.rel-btn{padding:10px 12px;font-size:13px;font-weight:700;font-family:var(--font);border-radius:10px;border:1.5px solid var(--rose);background:transparent;color:var(--rose-deep);cursor:pointer;min-height:42px;}
+.rel-aviso{font-size:11.5px;color:var(--rel-amb);margin:-2px 2px 10px;line-height:1.4;}
+.rel-lista-tit{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-3);margin:14px 0 8px;}
+.rel-vazio{text-align:center;padding:28px 12px;color:var(--ink-3);font-size:14px;}
+.rel-card{background:var(--white);border:1px solid var(--border);border-left:4px solid var(--border);border-radius:14px;padding:12px 14px 10px;margin-bottom:10px;}
+.rel-card.sit-pago{border-left-color:var(--rel-ok);}.rel-card.sit-parcial{border-left-color:var(--rel-amb);}.rel-card.sit-pendente{border-left-color:var(--rel-bad);}
+.rel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+.rel-title{min-width:0;font-size:14px;line-height:1.3;color:var(--ink);}
+.rel-num{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--rose-deep);}
+.rel-sep{color:var(--ink-3);}
+.rel-nome{font-weight:800;text-transform:uppercase;word-break:break-word;}
+.rel-sit{flex-shrink:0;font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:8px;white-space:nowrap;}
+.sit-pago .rel-sit{background:rgba(31,138,76,.14);color:var(--rel-ok);}.sit-parcial .rel-sit{background:rgba(176,125,30,.16);color:var(--rel-amb);}.sit-pendente .rel-sit{background:rgba(179,54,47,.14);color:var(--rel-bad);}
+.rel-info{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin:5px 0 8px;font-size:12px;color:var(--ink-2);}
+.rel-info b{color:var(--ink);font-weight:700;}.rel-info i{font-style:normal;color:var(--ink-3);}
+.rel-rem{font-size:10px;font-weight:800;text-transform:uppercase;color:var(--rel-amb);}
+.rel-score{margin-left:auto;font-size:11px;color:var(--ink-3);}
+.rel-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;border-top:1px solid var(--border);}
+.rel-it{display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:7px 0;border-bottom:1px solid var(--border);}
+.rel-it span{font-size:12px;color:var(--ink-2);}
+.rel-it b{font-size:14px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.rel-wide{grid-column:1 / -1;border-bottom:none;padding-bottom:2px;}
+@media (min-width:640px){.rel-sum-grid{grid-template-columns:repeat(4,1fr);}.rel-filtros{grid-template-columns:repeat(3,1fr);}}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -13363,6 +13404,86 @@ function finalizarSemana() {
 /* ════════════════════════════════════════════
    RELATÓRIO DA SEMANA
 ════════════════════════════════════════════ */
+/* ── Relatório: dados por consultora, filtros e totais (usa as funções de cálculo já existentes; não altera nada) ── */
+window._relFiltro = window._relFiltro || { cidade: '', dia: '', sit: '', ord: 'az', uma: '' };
+const REL_DIAS_ORDEM = ['Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado','Domingo'];
+const REL_SIT_TXT = { pago: 'Pago', parcial: 'Parcialmente pago', pendente: 'Pendente' };
+function relEsc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[ch])); }
+function relDados(c) {
+  const sp = splitRecebido(c);
+  const pago = c.recebido || (sp.pix + sp.din);
+  const db = debitoDe(c);
+  const sit = db <= 0.005 ? 'pago' : (pago > 0 ? 'parcial' : 'pendente');
+  return {
+    vd: c.vendido || 0, ap: aPagarDe(c), pago, db, pix: sp.pix, din: sp.din, lc: lucroDe(c), score: calcScore(c), sit,
+    cidade: c.cidade || '—', dia: c.diaMelhor || '—', hora: c.horarioMelhor || '—',
+    rem: c.remarcarMes ? 'mês' : (c.remarcarSemana ? 'semana' : '')
+  };
+}
+// Lista do relatório: atendidas + remarcadas, já filtrada e ordenada (a ordenação trabalha numa cópia; os registros não mudam)
+function relListaConsultoras(sem) {
+  const f = window._relFiltro || {};
+  const busca = (window._relatorioBusca || '').trim().toLowerCase();
+  const base = (sem.consultoras || []).filter(c => c.status === 'concluida' || c.remarcarSemana || c.remarcarMes);
+  let l = base.slice();
+  if (busca) l = l.filter(c => (c.nome || '').toLowerCase().includes(busca));
+  if (f.cidade) l = l.filter(c => (c.cidade || '') === f.cidade);
+  if (f.dia) l = l.filter(c => (c.diaMelhor || '') === f.dia);
+  if (f.sit) l = l.filter(c => relDados(c).sit === f.sit);
+  if (f.uma !== '' && f.uma != null) l = l.filter(c => String(sem.consultoras.indexOf(c)) === String(f.uma));
+  const dir = f.ord === 'za' ? -1 : 1;
+  l.sort((a, b) => dir * (a.nome || '').localeCompare(b.nome || '', 'pt-BR', { sensitivity: 'base' }));
+  return { base, lista: l, filtrado: !!(busca || f.cidade || f.dia || f.sit || (f.uma !== '' && f.uma != null)) };
+}
+function relTotais(lista) {
+  const t = { n: lista.length, atend: 0, rem: 0, vd: 0, ap: 0, pago: 0, db: 0, pix: 0, din: 0, lc: 0 };
+  lista.forEach(c => {
+    const d = relDados(c);
+    if (foiAtendida(c)) t.atend++; else t.rem++;
+    t.vd += d.vd; t.ap += d.ap; t.pago += d.pago; t.db += d.db; t.pix += d.pix; t.din += d.din; t.lc += d.lc;
+  });
+  ['vd','ap','pago','db','pix','din','lc'].forEach(k => { t[k] = Math.round(t[k] * 100) / 100; });
+  return t;
+}
+function relDescFiltros(sem) {
+  const f = window._relFiltro || {}, busca = (window._relatorioBusca || '').trim(), p = [];
+  if (busca) p.push('Busca "' + busca + '"');
+  if (f.cidade) p.push('Cidade ' + f.cidade);
+  if (f.dia) p.push('Dia ' + f.dia);
+  if (f.sit) p.push(REL_SIT_TXT[f.sit]);
+  if (f.uma !== '' && f.uma != null && sem.consultoras[f.uma]) p.push(sem.consultoras[f.uma].nome);
+  return p.join(' · ');
+}
+function relSetFiltro(chave, valor) { window._relFiltro[chave] = valor; renderRelatorio(); }
+function relToggleOrdem() { window._relFiltro.ord = (window._relFiltro.ord === 'za') ? 'az' : 'za'; renderRelatorio(); }
+function relLimparFiltros() {
+  window._relFiltro = { cidade: '', dia: '', sit: '', ord: window._relFiltro.ord || 'az', uma: '' };
+  window._relatorioBusca = '';
+  const i = document.getElementById('relBuscaNome'); if (i) i.value = '';
+  renderRelatorio();
+}
+function relCardHTML(c, n) {
+  const d = relDados(c);
+  const num = String(n).padStart(2, '0');
+  const remTxt = d.rem ? `<span class="rel-rem">Remarcada · ${d.rem}</span>` : '';
+  return `<div class="rel-card sit-${d.sit}">
+    <div class="rel-head">
+      <div class="rel-title"><span class="rel-num">CONSULTORA ${num}</span><span class="rel-sep"> — </span><span class="rel-nome">${relEsc(c.nome)}</span></div>
+      <span class="rel-sit">${REL_SIT_TXT[d.sit]}</span>
+    </div>
+    <div class="rel-info"><span>Cidade: <b>${relEsc(d.cidade)}</b></span><i>|</i><span>Atendimento: <b>${relEsc(d.dia)}</b></span><i>|</i><span>Horário: <b>${relEsc(d.hora)}</b></span>${remTxt}<span class="rel-score">Score ${d.score}</span></div>
+    <div class="rel-grid">
+      <div class="rel-it"><span>Vendido</span><b>${brl(d.vd)}</b></div>
+      <div class="rel-it"><span>A pagar</span><b>${brl(d.ap)}</b></div>
+      <div class="rel-it"><span>Pago</span><b class="rel-pago">${brl(d.pago)}</b></div>
+      <div class="rel-it"><span>Débito</span><b class="${d.db > 0.005 ? 'rel-deb' : 'rel-zero'}">${brl(d.db)}</b></div>
+      <div class="rel-it"><span>PIX</span><b class="rel-pix">${brl(d.pix)}</b></div>
+      <div class="rel-it"><span>Dinheiro</span><b>${brl(d.din)}</b></div>
+      <div class="rel-it rel-wide"><span>Lucro</span><b>${brl(d.lc)}</b></div>
+    </div>
+  </div>`;
+}
+
 function filtrarRelatorio(valor) {
   window._relatorioBusca = valor || '';
   renderRelatorio();
@@ -13397,93 +13518,54 @@ function renderRelatorio() {
   document.getElementById('relSubtitulo').textContent = 'Semana ' + sem.numero + ' · ' + sem.regiao;
 
   const busca = (window._relatorioBusca || '').trim().toLowerCase();
-  const elegiveis = sem.consultoras.filter(c => c.status === 'concluida' || c.remarcarSemana || c.remarcarMes);
-  const atendidas  = elegiveis.filter(c => !busca || (c.nome||'').toLowerCase().includes(busca));
+  const { base: elegiveis, lista: atendidas, filtrado } = relListaConsultoras(sem);
   const pendentes  = sem.consultoras.filter(c => c.status !== 'concluida');
-  const vendido    = vendidoSemana(sem);
   const recebido   = recebidoSemana(sem);
   const debitos    = debitoSemana(sem);
   const lucro      = lucroSemana(sem);
-  const meta       = sem.meta || 15000;
-  const aPagarTotal = aPagarSemana(sem);
-  const pct        = Math.min(100, Math.round(recebido/meta*100));
+  const tot = relTotais(atendidas);
+  const F = window._relFiltro;
 
   let html = '';
 
-  // Resumo geral
-  html += `<div style="background:var(--ink);border-radius:14px;padding:18px;margin-bottom:12px;">
-    <div style="color:rgba(255,255,255,.65);font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px;">Resumo · Semana ${sem.numero}</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-      <div style="background:rgba(255,255,255,.15);border-radius:12px;padding:10px 12px;">
-        <div style="color:rgba(255,255,255,.6);font-size:10px;font-weight:600;text-transform:uppercase;margin-bottom:3px;">A Pagar</div>
-        <div style="color:white;font-size:16px;font-weight:800;">${brl(aPagarTotal)}</div>
-        <div style="color:rgba(255,255,255,.5);font-size:10px;margin-top:2px;">Vendido: ${brl(vendido)}</div>
-      </div>
-      <div style="background:rgba(255,255,255,.15);border-radius:12px;padding:10px 12px;">
-        <div style="color:rgba(255,255,255,.6);font-size:10px;font-weight:600;text-transform:uppercase;margin-bottom:3px;">Recebido</div>
-        <div style="color:white;font-size:16px;font-weight:800;">${brl(recebido)}</div>
-      </div>
-      <div style="background:rgba(255,255,255,.15);border-radius:12px;padding:10px 12px;">
-        <div style="color:rgba(255,255,255,.6);font-size:10px;font-weight:600;text-transform:uppercase;margin-bottom:3px;">Seu lucro (20%)</div>
-        <div style="color:#6EF0B0;font-size:16px;font-weight:800;">${brl(lucro)}</div>
-      </div>
-      <div style="background:rgba(255,255,255,.15);border-radius:12px;padding:10px 12px;">
-        <div style="color:rgba(255,255,255,.6);font-size:10px;font-weight:600;text-transform:uppercase;margin-bottom:3px;">A receber</div>
-        <div style="color:${debitos>0?'#FFD060':'white'};font-size:16px;font-weight:800;">${brl(debitos)}</div>
-      </div>
+  // Resumo geral (somas dos cartões abaixo)
+  const rs = (lbl, val, cls) => `<div class="rel-sum-it"><span>${lbl}</span><b class="${cls || ''}">${val}</b></div>`;
+  html += `<div class="rel-sum">
+    <div class="rel-sum-tit">Resumo · Semana ${sem.numero}${filtrado ? ' <em>(filtrado)</em>' : ''}</div>
+    <div class="rel-sum-grid">
+      ${rs('Consultoras atendidas', tot.atend + (tot.rem ? ' <small>+ ' + tot.rem + ' remarcada' + (tot.rem > 1 ? 's' : '') + '</small>' : ''))}
+      ${rs('Total vendido', brl(tot.vd))}
+      ${rs('Total a pagar', brl(tot.ap))}
+      ${rs('Total recebido', brl(tot.pago), 'rel-pago')}
+      ${rs('Total em aberto', brl(tot.db), tot.db > 0.005 ? 'rel-deb' : 'rel-zero')}
+      ${rs('Recebido via PIX', brl(tot.pix), 'rel-pix')}
+      ${rs('Recebido em dinheiro', brl(tot.din))}
+      ${rs('Lucro total', brl(tot.lc))}
     </div>
+    <div class="rel-sum-sem">Semana inteira: recebido <b>${brl(recebido)}</b> · a receber <b>${brl(debitos)}</b> · lucro <b>${brl(lucro)}</b> <span>(inclui débitos antigos pagos)</span></div>
   </div>`;
 
-  // Consultoras atendidas
-  html += `<div style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-3);margin:14px 0 8px;">
-    Atendidas e remarcadas (${atendidas.length}${busca ? ' encontradas' : ' de ' + elegiveis.length})
+  // Filtros e ordenação
+  const cidades = [...new Set(elegiveis.map(c => c.cidade).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const dias = [...new Set(elegiveis.map(c => c.diaMelhor).filter(Boolean))].sort((a, b) => {
+    const ia = REL_DIAS_ORDEM.indexOf(a), ib = REL_DIAS_ORDEM.indexOf(b);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b, 'pt-BR');
+  });
+  const nomes = elegiveis.map(c => ({ i: sem.consultoras.indexOf(c), nome: c.nome || '' })).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' }));
+  const opt = (v, t, atual) => `<option value="${relEsc(v)}"${String(atual) === String(v) ? ' selected' : ''}>${relEsc(t)}</option>`;
+  html += `<div class="rel-filtros">
+    <select aria-label="Cidade" onchange="relSetFiltro('cidade',this.value)">${opt('', 'Todas as cidades', F.cidade)}${cidades.map(x => opt(x, x, F.cidade)).join('')}</select>
+    <select aria-label="Dia de atendimento" onchange="relSetFiltro('dia',this.value)">${opt('', 'Todos os dias', F.dia)}${dias.map(x => opt(x, x, F.dia)).join('')}</select>
+    <select aria-label="Situação financeira" onchange="relSetFiltro('sit',this.value)">${opt('', 'Toda situação', F.sit)}${opt('pago', 'Pago', F.sit)}${opt('parcial', 'Parcialmente pago', F.sit)}${opt('pendente', 'Pendente', F.sit)}</select>
+    <select aria-label="Consultora" onchange="relSetFiltro('uma',this.value)">${opt('', 'Todas as consultoras', F.uma)}${nomes.map(x => opt(x.i, x.nome, F.uma)).join('')}</select>
+    <button type="button" class="rel-btn" onclick="relToggleOrdem()">Ordem: ${F.ord === 'za' ? 'Z–A' : 'A–Z'}</button>
+    ${filtrado ? '<button type="button" class="rel-btn" onclick="relLimparFiltros()">Limpar filtros</button>' : '<span></span>'}
   </div>`;
+  if (filtrado) html += `<div class="rel-aviso">O PDF segue estes filtros: ${relEsc(relDescFiltros(sem))}</div>`;
 
-  if (atendidas.length) {
-    html += '<div class="card" style="margin-bottom:12px;">';
-    html += atendidas.map(c => {
-      const aPagarC = aPagarDe(c);
-      const lucroC  = lucroDe(c);
-      const debitoC = debitoDe(c);
-      const pixC = c.recebidoPix || 0;
-      const dinC = c.recebidoDinheiro || 0;
-      const isRemarcada = !!(c.remarcarMes || c.remarcarSemana);
-      const remarcadaTxt = c.remarcarMes ? 'Remarcada · mês' : c.remarcarSemana ? 'Remarcada · semana' : '';
-      return `<div class="card-row" style="flex-direction:column;align-items:flex-start;gap:6px;">
-        ${isRemarcada ? `<div style="background:var(--amber-bg);color:var(--amber);font-size:9.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;padding:4px 9px;border-radius:8px;">${remarcadaTxt}</div>` : ''}
-        <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;">
-          <div style="font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;">${c.nome}</div>
-          <div style="font-size:12px;font-weight:700;color:var(--green);flex-shrink:0;">Score ${calcScore(c)}</div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;width:100%;">
-          <div style="background:var(--surface);border-radius:8px;padding:6px 8px;">
-            <div style="font-size:9px;color:var(--ink-3);font-weight:600;text-transform:uppercase;margin-bottom:2px;">A Pagar</div>
-            <div style="font-size:13px;font-weight:800;color:var(--ink);">${brl(aPagarC)}</div>
-          </div>
-          <div style="background:var(--surface);border-radius:8px;padding:6px 8px;">
-            <div style="font-size:9px;color:var(--ink-3);font-weight:600;text-transform:uppercase;margin-bottom:2px;">Recebido</div>
-            <div style="font-size:13px;font-weight:800;color:var(--green);">${brl(c.recebido||0)}</div>
-          </div>
-          <div style="background:${debitoC>0?'var(--red-bg)':'var(--surface)'};border-radius:8px;padding:6px 8px;">
-            <div style="font-size:9px;color:var(--ink-3);font-weight:600;text-transform:uppercase;margin-bottom:2px;">Débito</div>
-            <div style="font-size:13px;font-weight:800;color:${debitoC>0?'var(--red)':'var(--ink-3)'};">${brl(debitoC)}</div>
-          </div>
-        </div>
-        ${(pixC>0 || dinC>0) ? `<div style="display:flex;gap:6px;width:100%;">
-          <div style="flex:1;display:flex;align-items:center;justify-content:space-between;background:var(--rose-light);border-radius:8px;padding:5px 9px;">
-            <span style="font-size:9.5px;color:var(--rose-deep);font-weight:700;text-transform:uppercase;">Pix</span>
-            <span style="font-size:12px;font-weight:800;color:var(--ink);">${brl(pixC)}</span>
-          </div>
-          <div style="flex:1;display:flex;align-items:center;justify-content:space-between;background:var(--rose-light);border-radius:8px;padding:5px 9px;">
-            <span style="font-size:9.5px;color:var(--rose-deep);font-weight:700;text-transform:uppercase;">Dinheiro</span>
-            <span style="font-size:12px;font-weight:800;color:var(--ink);">${brl(dinC)}</span>
-          </div>
-        </div>` : ''}
-        <div style="font-size:11px;color:var(--ink-3);">Vendido: ${brl(c.vendido||0)} · Lucro: <strong style="color:var(--green);">${brl(lucroC)}</strong>${c.cidade?' · '+c.cidade:''}</div>
-      </div>`;
-    }).join('');
-    html += '</div>';
-  }
+  // Cartões individuais (A–Z por padrão; a numeração acompanha a ordem exibida)
+  html += `<div class="rel-lista-tit">Atendidas e remarcadas (${atendidas.length}${filtrado ? ' encontradas' : ' de ' + elegiveis.length})</div>`;
+  html += atendidas.length ? atendidas.map((c, i) => relCardHTML(c, i + 1)).join('') : '<div class="rel-vazio">Nenhuma consultora com esses filtros.</div>';
 
   // Pendentes
   if (pendentes.length) {
@@ -13883,241 +13965,197 @@ async function gerarPDF() {
   const sem = DB.semanas.find(s => s.id === sel?.value);
   if (!sem) { alert('Selecione uma semana.'); return; }
 
-  // Carrega jsPDF
-  if (!window.jspdf) {
-    await new Promise((res, rej) => {
-      const s = document.createElement('script');
-      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
-      s.onload = res; s.onerror = rej;
-      document.head.appendChild(s);
-    });
-  }
+  let jsPDFClass;
+  try { jsPDFClass = await _garantirJsPDF(); }
+  catch (e) { alert('Não consegui carregar o gerador de PDF. Confira a internet e tente de novo.'); return; }
 
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF({ orientation:'portrait', unit:'mm', format:'a4' });
-  const W = 210, M = 16;
+  const doc = new jsPDFClass({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const W = 210, M = 14, LIM = 279, CW = W - M * 2;
+  const CH = [166, 124, 82], TX = [24, 24, 24], TX2 = [112, 110, 105], LINE = [226, 222, 214], NEU = [247, 246, 243];
+  const VD = [31, 138, 76], VM = [179, 54, 47], PIX = [138, 0, 56], AM = [176, 125, 30];
+  const brlP = v => 'R$ ' + (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fill = (x, yr, w, h, c) => { doc.setFillColor(...c); doc.rect(x, yr, w, h, 'F'); };
+  const nomeTabletPdf = (DB.config && DB.config.nomeTablet) || (ACTIVE_PROFILE && ACTIVE_PROFILE.nome) || '';
+  const cortar = (txt, maxW) => { let t = String(txt || ''); if (doc.getTextWidth(t) <= maxW) return t; while (t.length > 3 && doc.getTextWidth(t + '...') > maxW) t = t.slice(0, -1); return t.trim() + '...'; };
+
+  // dados do relatório: mesmos filtros e ordem da tela
+  const { lista, filtrado } = relListaConsultoras(sem);
+  const tot = relTotais(lista);
+  const ordTxt = (window._relFiltro && window._relFiltro.ord === 'za') ? 'Z–A' : 'A–Z';
   let y = 0;
 
-  const brlP = v => 'R$ ' + (v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
-  const fill = (x,yr,w,h,r,g,b) => { doc.setFillColor(r,g,b); doc.rect(x,yr,w,h,'F'); };
-  const chk = (n) => { if(y+n>272){doc.addPage();y=16;} };
-
-  // ── CAPA
-  const nomeTabletPdf = (DB.config && DB.config.nomeTablet) || (ACTIVE_PROFILE && ACTIVE_PROFILE.nome) || '';
-  fill(0,0,W,60,138,0,56);
-  doc.setTextColor(255,255,255);
-  doc.setFont('helvetica','bold'); doc.setFontSize(9);
-  doc.text('TIME ESTRELAS', M, 14);
-  doc.setFontSize(19);
-  doc.text('RELATÓRIO SEMANAL', M, 24);
-  doc.setFontSize(12);
-  doc.text((nomeTabletPdf ? nomeTabletPdf+' · ' : '')+'Semana '+sem.numero+' · '+sem.regiao, M, 33);
-  doc.setFont('helvetica','normal'); doc.setFontSize(9);
-  doc.text(new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'}), M, 42);
-  doc.setDrawColor(200,24,90); doc.setLineWidth(0.5);
-  doc.line(M,52,W-M,52);
-  y = 67;
-
-  // ── Cálculos (motor de cálculo único — as mesmas funções usadas em todo o app,
-  // pra o relatório sempre bater com o que o app mostra)
-  const atend    = sem.consultoras.filter(foiAtendida);
-  const remarc   = sem.consultoras.filter(c => c.status === 'concluida' && !c.parouDeVender && (c.remarcarSemana || c.remarcarMes));
-  const inativas = sem.consultoras.filter(c => c.parouDeVender);
-  const pend     = sem.consultoras.filter(c => c.status !== 'concluida');
-  const vendido = vendidoSemana(sem);
-  const recebido= recebidoSemana(sem);
-  const aPagar  = aPagarSemana(sem);
-  const lucro   = lucroSemana(sem);
-  const debitos = debitoSemana(sem);
-  const meta = sem.meta||15000;
-  const pct  = Math.min(100,Math.round(recebido/meta*100));
-  const nRSem= sem.consultoras.filter(c=>c.remarcarSemana).length;
-  const nRMes= sem.consultoras.filter(c=>c.remarcarMes).length;
-
-  // ── RESUMO
-  doc.setTextColor(15,10,20); doc.setFont('helvetica','bold'); doc.setFontSize(11);
-  doc.text('RESUMO GERAL', M, y); y+=5;
-  const cW=(W-M*2-4)/2;
-  [[brlP(aPagar),'A PAGAR (70%)',brlP(vendido),[248,240,245]],[brlP(recebido),'RECEBIDO','Esta semana',[232,247,241]],
-   [brlP(lucro),'SEU LUCRO (20%)','Sobre o recebido',[232,247,241]],[brlP(debitos),'A RECEBER','Pendentes',[254,240,238]]]
-  .forEach(([val,lbl,sub,bg],i)=>{
-    const cx=M+(i%2)*(cW+4), cy=y+Math.floor(i/2)*22;
-    fill(cx,cy,cW,19,...bg);
-    doc.setFont('helvetica','bold');doc.setFontSize(6.5);doc.setTextColor(100,100,110); doc.text(lbl,cx+3,cy+6);
-    doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(15,10,20); doc.text(val,cx+3,cy+13);
-    doc.setFont('helvetica','normal');doc.setFontSize(6.5);doc.setTextColor(107,100,120); doc.text(sub,cx+3,cy+18);
-  });
-  y+=48;
-
-  // ── INDICADORES
-  chk(24);
-  doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(15,10,20);
-  doc.text('INDICADORES', M, y); y+=5;
-  fill(M,y,W-M*2,18,247,246,244);
-  [['Atendidas',atend.length+'/'+sem.consultoras.length],['Meta',pct+'%'],['Rem. Semana',String(nRSem)],['Rem. Mês',String(nRMes)]]
-  .forEach(([lbl,val],i)=>{
-    const ix=M+(i*(W-M*2)/4)+3;
-    doc.setFont('helvetica','normal');doc.setFontSize(6.5);doc.setTextColor(100,100,110); doc.text(lbl,ix,y+6);
-    doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(200,24,90); doc.text(val,ix,y+14);
-  });
-  y+=22;
-
-  // Barra meta
-  chk(12);
-  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(15,10,20);
-  doc.text('Meta: '+brlP(meta)+' · '+pct+'% atingido', M, y); y+=3;
-  fill(M,y,W-M*2,4,220,215,230);
-  fill(M,y,Math.max(1,(W-M*2)*(pct/100)),4,200,24,90);
-  y+=10;
-
-  // ── Card de uma consultora, com Vendido / A Pagar / Pago (Pix + Dinheiro) / Débito
-  const cardConsultora = (c, i) => {
-    chk(38);
-    const vd=c.vendido||0;
-    const ap=aPagarDe(c);
-    const lc=lucroDe(c);
-    const db=debitoDe(c);
-    const pixV=c.recebidoPix||0, dinV=c.recebidoDinheiro||0;
-    const pago=c.recebido||(pixV+dinV);
-    fill(M,y,W-M*2,34,...(i%2===0?[252,251,250]:[255,255,255]));
-    doc.setDrawColor(220,215,225);doc.setLineWidth(0.2);doc.rect(M,y,W-M*2,34);
-    doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(15,10,20);
-    doc.text((i+1)+'. '+c.nome, M+3, y+6);
-    doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(10,143,92);
-    doc.text('Score '+calcScore(c), W-M-18, y+6);
-    const info=[c.cidade,c.diaMelhor?.replace('-feira',''),c.horarioMelhor].filter(Boolean).join(' · ');
-    doc.setFont('helvetica','normal');doc.setFontSize(6.5);doc.setTextColor(107,100,120);
-    doc.text(info,M+3,y+11);
-    [[vd,'Vendido',[15,10,20]],[ap,'A Pagar',[15,10,20]],[pago,'Pago',[10,143,92]],[db,'Débito',db>0?[201,38,30]:[150,150,160]]]
-    .forEach(([v,lbl,clr],vi)=>{
-      const vx=M+3+vi*((W-M*2-6)/4);
-      doc.setFont('helvetica','normal');doc.setFontSize(6);doc.setTextColor(150,150,160); doc.text(lbl,vx,y+16);
-      doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(...clr); doc.text(brlP(v),vx,y+21);
-    });
-    doc.setFont('helvetica','bold');doc.setFontSize(10.5);
-    doc.setTextColor(138,0,56);
-    doc.text('Pix: '+brlP(pixV), M+3, y+28.5);
-    doc.setTextColor(10,143,92);
-    doc.text('Dinheiro: '+brlP(dinV), M+3+(W-M*2)/2, y+28.5);
-    doc.setFont('helvetica','normal');doc.setFontSize(6);doc.setTextColor(107,100,120);
-    doc.text('Lucro: '+brlP(lc), M+3, y+32.5);
-    y+=36;
+  // cabeçalho das páginas seguintes (repetido)
+  const cabecalhoContinuacao = () => {
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(...CH);
+    doc.text('TIME ESTRELAS  ·  Relatório de atendimento', M, 11);
+    doc.setFont('helvetica', 'normal'); doc.setTextColor(...TX2);
+    doc.text('Semana ' + sem.numero + '  ·  ' + sem.regiao, W - M, 11, { align: 'right' });
+    doc.setDrawColor(...LINE); doc.setLineWidth(0.3); doc.line(M, 14, W - M, 14);
+    y = 20;
   };
+  const novaPagina = () => { doc.addPage(); cabecalhoContinuacao(); };
+  const chk = (n) => { if (y + n > LIM) novaPagina(); };
 
-  // ── ATENDIDAS
-  chk(16);
-  doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(15,10,20);
-  doc.text('ATENDIDAS ('+atend.length+')', M, y); y+=5;
-  atend.forEach((c,i)=>cardConsultora(c,i));
+  // ── CABEÇALHO DA PÁGINA 1
+  fill(0, 0, W, 30, CH);
+  doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5);
+  doc.text('TIME ESTRELAS', M, 10);
+  doc.setFontSize(17); doc.text('Relatório de atendimento', M, 19);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5);
+  doc.text((nomeTabletPdf ? nomeTabletPdf + '  ·  ' : '') + 'Semana ' + sem.numero + '  ·  ' + sem.regiao + '  ·  ' + new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' }), M, 26);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(11);
+  doc.text(lista.length + (lista.length === 1 ? ' consultora' : ' consultoras'), W - M, 19, { align: 'right' });
+  y = 38;
 
-  // ── DÉBITOS ANTIGOS PAGOS (pagamentos de dívidas de notas/semanas anteriores)
-  const debAntigosPagos = sem.consultoras.filter(c => (c.debitoOutrasNotasPago||0) > 0 || (c.debitoPagoAntigo||0) > 0);
-  const debExternosPagos = sem.debitosExternosPagos || [];
-  if (debAntigosPagos.length || debExternosPagos.length) {
-    chk(16);
-    doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(15,10,20);
-    doc.text('DÉBITOS ANTIGOS PAGOS ('+(debAntigosPagos.length+debExternosPagos.length)+')', M, y); y+=5;
-    let totalDebAntigo = 0;
-    debAntigosPagos.forEach(c=>{
-      chk(13);
-      const outraNotaVal = c.debitoOutrasNotasPago||0;
-      const mesmaNotaVal = c.debitoPagoAntigo||0;
-      const total = outraNotaVal + mesmaNotaVal;
-      totalDebAntigo += total;
-      doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(15,10,20);
-      doc.text(c.nome+(c.cidade?' · '+c.cidade:''), M+3, y);
-      doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(10,143,92);
-      doc.text(brlP(total), W-M-30, y);
-      y+=5;
-      const detalhes=[];
-      if (outraNotaVal>0) detalhes.push('De outra nota/semana: '+brlP(outraNotaVal)+' (Pix '+brlP(c.debitoOutrasNotasPix||0)+' · Dinheiro '+brlP(c.debitoOutrasNotasDinheiro||0)+')');
-      if (mesmaNotaVal>0) detalhes.push('Junto com esta nota: '+brlP(mesmaNotaVal));
-      doc.setFont('helvetica','normal');doc.setFontSize(6.5);doc.setTextColor(107,100,120);
-      doc.text(detalhes.join('   ·   '), M+3, y+4);
-      y+=10;
+  // ── RESUMO GERAL (somas exatas dos cartões abaixo)
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(...TX);
+  doc.text('RESUMO GERAL' + (filtrado ? '  (filtrado)' : ''), M, y);
+  if (filtrado) { doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...AM); doc.text(cortar('Filtros: ' + relDescFiltros(sem), CW - 50), W - M, y, { align: 'right' }); }
+  y += 3.5;
+  const itens = [
+    ['CONSULTORAS ATENDIDAS', String(tot.atend) + (tot.rem ? '  +' + tot.rem + ' rem.' : ''), TX],
+    ['TOTAL VENDIDO', brlP(tot.vd), TX],
+    ['TOTAL A PAGAR', brlP(tot.ap), TX],
+    ['TOTAL RECEBIDO', brlP(tot.pago), VD],
+    ['TOTAL EM ABERTO', brlP(tot.db), tot.db > 0.005 ? VM : TX2],
+    ['RECEBIDO VIA PIX', brlP(tot.pix), PIX],
+    ['RECEBIDO EM DINHEIRO', brlP(tot.din), TX],
+    ['LUCRO TOTAL', brlP(tot.lc), TX]
+  ];
+  const bw = (CW - 3 * 3) / 4, bh = 15;
+  itens.forEach(([lbl, val, cor], i) => {
+    const bx = M + (i % 4) * (bw + 3), by = y + Math.floor(i / 4) * (bh + 3);
+    fill(bx, by, bw, bh, NEU);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(5.8); doc.setTextColor(...TX2); doc.text(lbl, bx + 3, by + 5);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.setTextColor(...cor); doc.text(cortar(val, bw - 5), bx + 3, by + 11.5);
+  });
+  y += 2 * (bh + 3) + 1;
+
+  // visão da semana inteira (metas e remarcações), como antes
+  const atendSem = sem.consultoras.filter(foiAtendida);
+  const recebidoS = recebidoSemana(sem), debitoS = debitoSemana(sem), lucroS = lucroSemana(sem);
+  const meta = sem.meta || 15000, pct = Math.min(100, Math.round(recebidoS / meta * 100));
+  const nRSem = sem.consultoras.filter(c => c.remarcarSemana).length, nRMes = sem.consultoras.filter(c => c.remarcarMes).length;
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...TX2);
+  doc.text('Semana inteira: atendidas ' + atendSem.length + '/' + sem.consultoras.length + '  ·  recebido ' + brlP(recebidoS) + ' (inclui débitos antigos pagos)  ·  a receber ' + brlP(debitoS) + '  ·  lucro ' + brlP(lucroS), M, y + 2);
+  doc.text('Meta ' + brlP(meta) + ': ' + pct + '%  ·  Rem. semana ' + nRSem + '  ·  Rem. mês ' + nRMes, M, y + 6.5);
+  fill(M, y + 9, CW, 2, [232, 228, 220]); fill(M, y + 9, Math.max(1, CW * pct / 100), 2, CH);
+  y += 17;
+
+  // ── CARTÕES INDIVIDUAIS (cada um inteiro na página)
+  chk(14);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(...TX);
+  doc.text('ATENDIDAS E REMARCADAS (' + lista.length + ')  ·  ordem ' + ordTxt, M, y); y += 4;
+  const CARD_H = 28;
+  const corSit = { pago: VD, parcial: AM, pendente: VM };
+  lista.forEach((c, i) => {
+    chk(CARD_H + 3);
+    const d = relDados(c);
+    doc.setDrawColor(...LINE); doc.setLineWidth(0.3); doc.setFillColor(255, 255, 255);
+    doc.roundedRect(M, y, CW, CARD_H, 2, 2, 'FD');
+    doc.setFillColor(...corSit[d.sit]); doc.rect(M + 0.2, y + 2, 1.3, CARD_H - 4, 'F');
+    // título: CONSULTORA 01 — NOME
+    const rot = 'CONSULTORA ' + String(i + 1).padStart(2, '0') + '  —  ';
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); doc.setTextColor(...CH); doc.text(rot, M + 5, y + 6.5);
+    const xn = M + 5 + doc.getTextWidth(rot);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.setTextColor(...TX);
+    doc.text(cortar(String(c.nome || '').toUpperCase(), W - M - 4 - 34 - xn), xn, y + 6.5);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); doc.setTextColor(...corSit[d.sit]);
+    doc.text(REL_SIT_TXT[d.sit].toUpperCase(), W - M - 4, y + 6.5, { align: 'right' });
+    // identificação: cidade | dia | horário · score
+    let xi = M + 5;
+    const seg = (txt, cor, neg) => { doc.setFont('helvetica', neg ? 'bold' : 'normal'); doc.setFontSize(8); doc.setTextColor(...cor); doc.text(txt, xi, y + 12); xi += doc.getTextWidth(txt); };
+    seg('Cidade: ', TX2); seg(d.cidade, TX, true); seg('   |   ', TX2); seg('Atendimento: ', TX2); seg(d.dia, TX, true); seg('   |   ', TX2); seg('Horário: ', TX2); seg(d.hora, TX, true);
+    if (d.rem) { seg('   |   ', TX2); seg('REMARCADA · ' + d.rem.toUpperCase(), AM, true); }
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...TX2);
+    doc.text('Score ' + d.score, W - M - 4, y + 12, { align: 'right' });
+    // linha de valores
+    doc.setDrawColor(...LINE); doc.setLineWidth(0.2); doc.line(M + 5, y + 15, W - M - 4, y + 15);
+    const vals = [
+      ['VENDIDO', d.vd, TX], ['A PAGAR', d.ap, TX], ['PAGO', d.pago, VD], ['DÉBITO', d.db, d.db > 0.005 ? VM : TX2],
+      ['PIX', d.pix, PIX], ['DINHEIRO', d.din, TX], ['LUCRO', d.lc, TX]
+    ];
+    const cw = (CW - 9) / 7;
+    vals.forEach(([lbl, v, cor], vi) => {
+      const vx = M + 5 + vi * cw;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(6); doc.setTextColor(...TX2); doc.text(lbl, vx, y + 19.5);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(vi < 4 ? 8.6 : 8.4); doc.setTextColor(...cor); doc.text(cortar(brlP(v), cw - 1.5), vx, y + 24.5);
     });
-    debExternosPagos.forEach(e=>{
-      chk(13);
-      totalDebAntigo += e.valor||0;
-      doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(15,10,20);
-      doc.text(e.nome+(e.cidade?' · '+e.cidade:''), M+3, y);
-      doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(10,143,92);
-      doc.text(brlP(e.valor||0), W-M-30, y);
-      y+=5;
-      const origem = e.semOrigem ? ' (Semana '+e.semOrigem+')' : '';
-      doc.setFont('helvetica','normal');doc.setFontSize(6.5);doc.setTextColor(107,100,120);
-      doc.text('De outra semana/região'+origem+': Pix '+brlP(e.pix||0)+' · Dinheiro '+brlP(e.dinheiro||0), M+3, y+4);
-      y+=10;
-    });
-    doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(15,10,20);
-    doc.text('Total pago em débitos antigos: '+brlP(totalDebAntigo), M+3, y); y+=8;
+    y += CARD_H + 3;
+  });
+  if (!lista.length) { doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(...TX2); doc.text('Nenhuma consultora com esses filtros.', M, y + 4); y += 10; }
+
+  // Seções complementares só no relatório completo (sem filtros)
+  if (!filtrado) {
+    const inativas = sem.consultoras.filter(c => c.parouDeVender);
+    const pend = sem.consultoras.filter(c => c.status !== 'concluida');
+    const titulo = (t) => { chk(14); doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(...TX); doc.text(t, M, y); y += 5; };
+
+    // débitos antigos pagos
+    const debAntigosPagos = sem.consultoras.filter(c => (c.debitoOutrasNotasPago || 0) > 0 || (c.debitoPagoAntigo || 0) > 0);
+    const debExternosPagos = sem.debitosExternosPagos || [];
+    if (debAntigosPagos.length || debExternosPagos.length) {
+      titulo('DÉBITOS ANTIGOS PAGOS (' + (debAntigosPagos.length + debExternosPagos.length) + ')');
+      let totalDebAntigo = 0;
+      debAntigosPagos.forEach(c => {
+        chk(13);
+        const outraNotaVal = c.debitoOutrasNotasPago || 0, mesmaNotaVal = c.debitoPagoAntigo || 0, total = outraNotaVal + mesmaNotaVal;
+        totalDebAntigo += total;
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(...TX);
+        doc.text(cortar(c.nome + (c.cidade ? ' · ' + c.cidade : ''), CW - 40), M + 3, y);
+        doc.setTextColor(...VD); doc.text(brlP(total), W - M, y, { align: 'right' });
+        y += 5;
+        const detalhes = [];
+        if (outraNotaVal > 0) detalhes.push('De outra nota/semana: ' + brlP(outraNotaVal) + ' (Pix ' + brlP(c.debitoOutrasNotasPix || 0) + ' · Dinheiro ' + brlP(c.debitoOutrasNotasDinheiro || 0) + ')');
+        if (mesmaNotaVal > 0) detalhes.push('Junto com esta nota: ' + brlP(mesmaNotaVal));
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(6.5); doc.setTextColor(...TX2);
+        doc.text(detalhes.join('   ·   '), M + 3, y + 1);
+        y += 7;
+      });
+      debExternosPagos.forEach(e => {
+        chk(13);
+        totalDebAntigo += e.valor || 0;
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(...TX);
+        doc.text(cortar(e.nome + (e.cidade ? ' · ' + e.cidade : ''), CW - 40), M + 3, y);
+        doc.setTextColor(...VD); doc.text(brlP(e.valor || 0), W - M, y, { align: 'right' });
+        y += 5;
+        const origem = e.semOrigem ? ' (Semana ' + e.semOrigem + ')' : '';
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(6.5); doc.setTextColor(...TX2);
+        doc.text('De outra semana/região' + origem + ': Pix ' + brlP(e.pix || 0) + ' · Dinheiro ' + brlP(e.dinheiro || 0), M + 3, y + 1);
+        y += 7;
+      });
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(...TX);
+      doc.text('Total pago em débitos antigos: ' + brlP(totalDebAntigo), M + 3, y); y += 8;
+    }
+    if (pend.length) {
+      titulo('PENDENTES (' + pend.length + ')');
+      pend.forEach(c => { chk(7); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(...TX2); doc.text('• ' + c.nome + (c.cidade ? ' · ' + c.cidade : ''), M + 3, y); y += 6; });
+      y += 4;
+    }
+    if (inativas.length) {
+      titulo('PAROU DE VENDER (' + inativas.length + ')');
+      inativas.forEach(c => { chk(7); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(...TX2); doc.text('• ' + c.nome + (c.cidade ? ' · ' + c.cidade : ''), M + 3, y); y += 6; });
+      y += 4;
+    }
+    // análise da IA (se já foi gerada para esta semana)
+    if (window._relatorioIATexto && window._relatorioIASemanaId === sem.id) {
+      chk(16);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(...TX); doc.text('ANÁLISE DA IA', M, y); y += 7;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(60, 55, 65);
+      doc.splitTextToSize(window._relatorioIATexto, CW).forEach(linha => { chk(5.5); doc.text(linha, M, y); y += 5; });
+    }
   }
 
-  // ── REMARCADAS
-  if (remarc.length) {
-    chk(16);
-    doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(15,10,20);
-    doc.text('REMARCADAS ('+remarc.length+')', M, y); y+=5;
-    remarc.forEach(c=>{
-      chk(8);
-      const motivo = c.remarcarMes ? 'Remarcada · próximo mês' : 'Remarcada · próxima semana';
-      doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(107,100,120);
-      doc.text('• '+c.nome+(c.cidade?' · '+c.cidade:'')+' — '+motivo, M+3, y); y+=6;
-    });
-    y+=4;
-  }
-
-  // ── PENDENTES (ainda não atendidas)
-  if(pend.length){
-    chk(14);
-    doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(15,10,20);
-    doc.text('PENDENTES ('+pend.length+')', M, y); y+=5;
-    pend.forEach(c=>{
-      chk(7);
-      doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(107,100,120);
-      doc.text('• '+c.nome+(c.cidade?' · '+c.cidade:''), M+3, y); y+=6;
-    });
-    y+=4;
-  }
-
-  // ── PAROU DE VENDER (se houver)
-  if(inativas.length){
-    chk(14);
-    doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(15,10,20);
-    doc.text('PAROU DE VENDER ('+inativas.length+')', M, y); y+=5;
-    inativas.forEach(c=>{
-      chk(7);
-      doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(107,100,120);
-      doc.text('• '+c.nome+(c.cidade?' · '+c.cidade:''), M+3, y); y+=6;
-    });
-  }
-
-  // ── ANÁLISE DA IA (se já foi gerada pra esta mesma semana)
-  if (window._relatorioIATexto && window._relatorioIASemanaId === sem.id) {
-    chk(16);
-    doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(15,10,20);
-    doc.text('ANÁLISE DA IA', M, y); y+=7;
-    doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(60,55,65);
-    const linhasIA = doc.splitTextToSize(window._relatorioIATexto, W-M*2);
-    linhasIA.forEach(linha => {
-      chk(5.5);
-      doc.text(linha, M, y);
-      y += 5;
-    });
-    y += 4;
-  }
-
-  // ── RODAPÉ
-  const pages=doc.internal.getNumberOfPages();
-  for(let i=1;i<=pages;i++){
+  // ── RODAPÉ EM TODAS AS PÁGINAS: semana, região e página
+  const pages = doc.internal.getNumberOfPages();
+  for (let i = 1; i <= pages; i++) {
     doc.setPage(i);
-    doc.setDrawColor(200,24,90);doc.setLineWidth(0.3);doc.line(M,285,W-M,285);
-    doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(150,150,160);
-    doc.text('Gestão Representante · Semana '+sem.numero+' · '+sem.regiao, M, 289);
-    doc.text('Página '+i+' de '+pages, W-M-18, 289);
+    doc.setDrawColor(...CH); doc.setLineWidth(0.3); doc.line(M, 285, W - M, 285);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...TX2);
+    doc.text('Gestão Representante  ·  Semana ' + sem.numero + '  ·  ' + sem.regiao, M, 290);
+    doc.text('Página ' + i + ' de ' + pages, W - M, 290, { align: 'right' });
   }
-
-  doc.save('relatorio-semana-'+sem.numero+'.pdf');
+  doc.save('relatorio-semana-' + sem.numero + '.pdf');
 }
 
 /* ════════════════════════════════════════════
