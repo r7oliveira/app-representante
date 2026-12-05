@@ -942,6 +942,9 @@ html[data-tema] #view-atendimentos-lista .at-hoje{font-style:normal;font-size:9.
 html[data-tema] #view-atendimentos-lista .at-busca{margin:0;}
 html[data-tema] #view-atendimentos-lista #buscaAtendimentos{background:var(--white)!important;border:1.5px solid var(--border)!important;border-radius:999px!important;padding:12px 40px 12px 40px!important;font-size:14px!important;color:var(--ink)!important;}
 html[data-tema] #view-atendimentos-lista #buscaAtendimentos:focus{border-color:var(--rose)!important;}
+
+html[data-tema] .at-melhor-dia{font-size:12px;font-weight:600;color:var(--ink-3);margin:2px 0 6px;}
+html[data-tema] .at-melhor-dia b{color:var(--ink-2);font-weight:800;}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -8901,7 +8904,7 @@ function renderSemana() {
               + '</div>' : (modoTodos ? '<div style="font-size:13px;font-weight:700;color:var(--ink-3);margin-top:3px;">' + visiveis.length + ' consultora' + (visiveis.length === 1 ? '' : 's') + '</div>' : ''))
           + '</div>'
           + '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">'
-            + (diaCab ? '<button type="button" class="ger-btn" onclick="abrirOpcoesPdfDia(\'' + diaCab + '\')">' + icPdf + 'PDF</button>' : '')
+            + ((diaCab || modoTodos) ? '<button type="button" class="ger-btn" onclick="abrirOpcoesPdfDia(\'' + (modoTodos ? '*' : diaCab) + '\')">' + icPdf + 'PDF</button>' : '')
             + '<button type="button" class="ger-btn pri" onclick="abrirModalAdicionarConsultora()">' + icMais + 'Nova</button>'
           + '</div>';
         cabEl.style.display = 'flex';
@@ -8949,7 +8952,7 @@ function renderSemana() {
     const diaDaConsultora = c.diaMelhor || 'Sem dia definido';
     const diaAnterior = idx > 0 ? (visiveis[idx-1].diaMelhor || 'Sem dia definido') : null;
     let tituloDia = '';
-    if ((!usaCabFixo || modoTodos) && (tituloGrupo || diaDaConsultora !== diaAnterior)) {   // em "Todos" cada dia ganha o seu cabeçalho na lista
+    if ((!usaCabFixo && !modoTodos) && (tituloGrupo || diaDaConsultora !== diaAnterior)) {   // em "Todos os dias" não há títulos por dia: o dia vai dentro do cartão
       const dataDia = dataDoDiaDaSemana(sem, c.diaMelhor);
       const ehHoje = ehMesmoDia(dataDia, new Date());
       const qtdDia = visiveis.filter(x => grupoStatus(x) === grupoAtual && (x.diaMelhor || 'Sem dia definido') === diaDaConsultora).length;
@@ -9082,13 +9085,14 @@ function renderSemana() {
         + (posDia[c.id] ? '<span class="at-visita" title="Ordem de atendimento no dia">' + posDia[c.id] + 'ª visita</span>' : '')
         + '<span class="at-status ' + stCls + '">' + stTxt + '</span>'
       + '</div>'
+      + (modoTodos ? '<div class="at-melhor-dia">📅 Melhor dia: <b>' + diaDaConsultora + '</b></div>' : '')
       + '<div class="at-nome" onclick="abrirAtendimento(\'' + c.id + '\')">' + c.nome + '</div>'
       + (MOSTRAR_ENDERECO_CARD ? '<div class="at-end" onclick="abrirAtendimento(\'' + c.id + '\')">' + (endTxt ? icPin + '<span>' + tituloCase(endTxt) + (mestre.localizacaoUsar === 'trabalho' && mestre.geoNivel === 'link' ? '<span class="at-loc">Trabalho</span>' : '') + '</span>' : '<span>Endereço não cadastrado</span>') + '</div>' : '')
       + ((mestre.comoChegou || (!MOSTRAR_ENDERECO_CARD && mestre.localizacaoUsar === 'trabalho' && mestre.geoNivel === 'link')) ? '<div class="at-via' + (MOSTRAR_ENDERECO_CARD ? '' : ' sem-end') + '">' + (mestre.comoChegou ? 'Veio por: ' + String(mestre.comoChegou).replace(/[<>&"]/g, '') : '') + (!MOSTRAR_ENDERECO_CARD && mestre.localizacaoUsar === 'trabalho' && mestre.geoNivel === 'link' ? '<span class="at-loc">Local: trabalho</span>' : '') + '</div>' : '')
       + '<div class="at-sep"></div>'
-      + '<div class="ap-sec">Situação financeira</div>'
+      + '<div class="at-sec">Situação financeira</div>'
       + '<div class="at-fin">' + marca('Romance', fin.romance) + marca('Favorita', fin.favorita) + '</div>'
-      + '<div class="ap-sec">Desempenho financeiro</div>'
+      + '<div class="at-sec">Desempenho financeiro</div>'
       + desempenho
       + nova
       + (tags.length ? '<div class="at-tags">' + tags.join('') + '</div>' : '')
@@ -12612,8 +12616,8 @@ async function gerarPDFFinanceiroRegiao() {
 function abrirOpcoesPdfDia(dia) {
   window._pdfDia = dia;
   const sem = getSemanaAtiva();
-  const dt = sem && dia ? dataDoDiaDaSemana(sem, dia) : null;
-  document.getElementById('pdfDiaNome').textContent = dia + (dt ? ' · ' + dt.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }) : '');
+  const dt = sem && dia && dia !== '*' ? dataDoDiaDaSemana(sem, dia) : null;
+  document.getElementById('pdfDiaNome').textContent = (dia === '*' ? 'Todos os dias' : dia) + (dt ? ' · ' + dt.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }) : '');
   const opcao = (acao, icone, titulo, sub) =>
     '<button type="button" onclick="' + acao + '" style="width:100%;text-align:left;background:white;border:1.5px solid var(--border);border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer;font-family:var(--font);">'
     + '<div style="width:40px;height:40px;border-radius:12px;background:var(--rose-light);color:var(--rose);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px;">' + icone + '</div>'
@@ -12632,9 +12636,11 @@ function pdfEscolher(tipo) {
 async function gerarPDFListaDia(diaLabel) {
   const sem = getSemanaAtiva();
   if (!sem) { alert('Nenhuma semana ativa.'); return; }
-  const semDia = !diaLabel || diaLabel === 'Sem dia definido';
-  const lista = consultorasVisiveisDe(sem).filter(c => semDia ? !c.diaMelhor : c.diaMelhor === diaLabel)
-    .sort((a, b) => minutosDoHorario(a.horarioMelhor) - minutosDoHorario(b.horarioMelhor) || (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
+  const todosDias = diaLabel === '*';   // PDF de todos os dias: ordem Segunda → Sábado, depois horário
+  const semDia = !todosDias && (!diaLabel || diaLabel === 'Sem dia definido');
+  const ordDiaPdf = c => { const i = DIAS_ORDEM_ROTA.indexOf(c.diaMelhor); return i === -1 ? 99 : i; };
+  const lista = consultorasVisiveisDe(sem).filter(c => todosDias ? true : semDia ? !c.diaMelhor : c.diaMelhor === diaLabel)
+    .sort((a, b) => (todosDias ? ordDiaPdf(a) - ordDiaPdf(b) : 0) || minutosDoHorario(a.horarioMelhor) - minutosDoHorario(b.horarioMelhor) || (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
   if (!lista.length) { alert('Nenhuma consultora nesse dia.'); return; }
   let jsPDFClass;
   try { jsPDFClass = await _garantirJsPDF(); }
@@ -12644,8 +12650,8 @@ async function gerarPDFListaDia(diaLabel) {
   const doc = new jsPDFClass({ orientation: 'portrait', unit: 'mm', format: 'a4' });
   const W = 210, M = 12, LIM = 285;
   const CH = [166, 124, 82], TX = [24, 24, 24], TX2 = [119, 119, 119], NEU = [243, 242, 238];
-  const dataDia = dataDoDiaDaSemana(sem, diaLabel);
-  let dataTxt = dataDia ? dataDia.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : (semDia ? 'Sem dia definido' : diaLabel);
+  const dataDia = todosDias ? null : dataDoDiaDaSemana(sem, diaLabel);
+  let dataTxt = todosDias ? 'Todos os dias' : dataDia ? dataDia.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : (semDia ? 'Sem dia definido' : diaLabel);
   dataTxt = dataTxt.charAt(0).toUpperCase() + dataTxt.slice(1);
   const cortar = (txt, maxW) => { let t = String(txt || ''); if (doc.getTextWidth(t) <= maxW) return t; while (t.length > 3 && doc.getTextWidth(t + '...') > maxW) t = t.slice(0, -1); return t.trim() + '...'; };
 
@@ -12746,16 +12752,18 @@ async function gerarPDFListaDia(diaLabel) {
   }
 
   _rodapePDFConsultoras(doc, W, M, sem.regiao);
-  const dd = dataDia ? String(dataDia.getDate()).padStart(2, '0') + '-' + String(dataDia.getMonth() + 1).padStart(2, '0') : 'sem-dia';
-  doc.save('lista-' + (semDia ? 'sem-dia' : rotaSemAcento(diaLabel).toLowerCase().replace(/-feira/, '').replace(/[^a-z]/g, '')) + '-' + dd + '.pdf');
+  const dd = dataDia ? String(dataDia.getDate()).padStart(2, '0') + '-' + String(dataDia.getMonth() + 1).padStart(2, '0') : (todosDias ? 'semana-' + sem.numero : 'sem-dia');
+  doc.save('lista-' + (todosDias ? 'todos' : semDia ? 'sem-dia' : rotaSemAcento(diaLabel).toLowerCase().replace(/-feira/, '').replace(/[^a-z]/g, '')) + '-' + dd + '.pdf');
 }
 
 async function gerarPDFDiaAtendimento(diaLabel) {
   const sem = getSemanaAtiva();
   if (!sem) { alert('Nenhuma semana ativa.'); return; }
-  const semDia = !diaLabel || diaLabel === 'Sem dia definido';
-  const lista = consultorasVisiveisDe(sem).filter(c => semDia ? !c.diaMelhor : c.diaMelhor === diaLabel)
-    .sort((a, b) => minutosDoHorario(a.horarioMelhor) - minutosDoHorario(b.horarioMelhor) || (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
+  const todosDias = diaLabel === '*';   // PDF de todos os dias: ordem Segunda → Sábado, depois horário
+  const semDia = !todosDias && (!diaLabel || diaLabel === 'Sem dia definido');
+  const ordDiaPdf = c => { const i = DIAS_ORDEM_ROTA.indexOf(c.diaMelhor); return i === -1 ? 99 : i; };
+  const lista = consultorasVisiveisDe(sem).filter(c => todosDias ? true : semDia ? !c.diaMelhor : c.diaMelhor === diaLabel)
+    .sort((a, b) => (todosDias ? ordDiaPdf(a) - ordDiaPdf(b) : 0) || minutosDoHorario(a.horarioMelhor) - minutosDoHorario(b.horarioMelhor) || (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
   if (!lista.length) { alert('Nenhuma consultora nesse dia.'); return; }
   let jsPDFClass;
   try { jsPDFClass = await _garantirJsPDF(); }
@@ -12765,8 +12773,8 @@ async function gerarPDFDiaAtendimento(diaLabel) {
   const doc = new jsPDFClass({ orientation: 'portrait', unit: 'mm', format: 'a4' });
   const W = 210, M = 12, LIM = 279;
   const CH = [166, 124, 82], TX = [24, 24, 24], TX2 = [119, 119, 119], VD = [60, 128, 100], VM = [184, 90, 85], AM = [183, 138, 59], AZ = [50, 105, 165], NEU = [243, 242, 238];
-  const dataDia = dataDoDiaDaSemana(sem, diaLabel);
-  let dataTxt = dataDia ? dataDia.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : (semDia ? 'Sem dia definido' : diaLabel);
+  const dataDia = todosDias ? null : dataDoDiaDaSemana(sem, diaLabel);
+  let dataTxt = todosDias ? 'Todos os dias' : dataDia ? dataDia.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : (semDia ? 'Sem dia definido' : diaLabel);
   dataTxt = dataTxt.charAt(0).toUpperCase() + dataTxt.slice(1);
 
   // cabeçalho
@@ -12901,8 +12909,8 @@ async function gerarPDFDiaAtendimento(diaLabel) {
   for (let k = 0; k < 4; k++) { doc.line(M, y, W - M, y); y += 8; }
 
   _rodapePDFConsultoras(doc, W, M, sem.regiao);
-  const dd = dataDia ? String(dataDia.getDate()).padStart(2, '0') + '-' + String(dataDia.getMonth() + 1).padStart(2, '0') : 'sem-dia';
-  doc.save('atendimentos-' + (semDia ? 'sem-dia' : rotaSemAcento(diaLabel).toLowerCase().replace(/-feira/, '').replace(/[^a-z]/g, '')) + '-' + dd + '.pdf');
+  const dd = dataDia ? String(dataDia.getDate()).padStart(2, '0') + '-' + String(dataDia.getMonth() + 1).padStart(2, '0') : (todosDias ? 'semana-' + sem.numero : 'sem-dia');
+  doc.save('atendimentos-' + (todosDias ? 'todos' : semDia ? 'sem-dia' : rotaSemAcento(diaLabel).toLowerCase().replace(/-feira/, '').replace(/[^a-z]/g, '')) + '-' + dd + '.pdf');
 }
 
 async function gerarPDFFechamentoRegiao() {
