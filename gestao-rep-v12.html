@@ -964,7 +964,7 @@ html[data-tema="claro"] #view-atendimentos-lista .at-kpis .tile-num{color:#19191
 html[data-tema="claro"] #view-atendimentos-lista #filtroAtendPendentes .tile-num,html[data-tema="claro"] #view-atendimentos-lista #filtroAtendPendentes.on .tile-num{color:#906538!important;}
 html[data-tema="claro"] #view-atendimentos-lista #filtroAtendAtendidas .tile-num,html[data-tema="claro"] #view-atendimentos-lista #filtroAtendAtendidas.on .tile-num{color:#191919!important;}
 html[data-tema="claro"] #view-atendimentos-lista .at-kpis .tile-lbl{color:#191919!important;}
-html[data-tema="claro"] #view-atendimentos-lista .at-kpis .tile-sub{color:#777777!important;font-size:12px;}
+html[data-tema="claro"] #view-atendimentos-lista .at-kpis .tile-sub{color:#777777!important;font-size:11px;}
 html[data-tema="claro"] #view-atendimentos-lista .at-kpis .tile-resumo::after{background:#906538;}
 /* acompanhamento: três cartões independentes */
 html[data-tema] #view-atendimentos-lista .at-acomp{gap:8px;background:transparent!important;border:0!important;border-radius:0;overflow:visible;}
@@ -1260,7 +1260,7 @@ html:not([data-tema="claro"]) #view-atendimentos-lista .at-acomp .tile-status.on
       <button type="button" id="filtroAtendAtendidas" class="tile-resumo" onclick="filtrarAtendimentos('atendidas')">
         <div class="tile-num" id="cntFiltroAtendidas">0</div>
         <div class="tile-lbl">Já atendidas</div>
-        <div class="tile-sub" id="subFiltroAtendidas">R$ 0 vendidos</div>
+        <div class="tile-sub" id="subFiltroAtendidas">Recebido R$ 0,00</div>
       </button>
     </div>
     </div>
@@ -7868,6 +7868,11 @@ function goTo(v) {
   const navIdx = { semana:0, agenda:1, 'atendimentos-lista':2, rota:2, gerenciar:3, 'fechamento-geral':4, programas:5 };
   if (navIdx[v] !== undefined) navItems[navIdx[v]]?.classList.add('active');
 
+  // Atendimentos: ao abrir a tela, o filtro começa em "Todos os dias" (voltar da ficha/rota mantém o que estava escolhido)
+  if (v === 'atendimentos-lista') {
+    const ant = viewHistory[viewHistory.length - 1];
+    if (window._filtroDiaAtend === undefined || (ant !== 'atendimento' && ant !== 'rota' && ant !== 'atendimentos-lista')) { window._filtroDiaAtend = '*'; window._filtroStatusAtend = ''; }
+  }
   viewHistory.push(v);
 
   // Mapa/rota: só mantém o GPS ligado enquanto a tela de rota está aberta
@@ -8864,7 +8869,7 @@ function renderSemana() {
   setTxt('cntFiltroPendentes', listaCompleta.filter(c => c.status !== 'concluida').length);
   setTxt('subFiltroPendentes', 'de ' + listaCompleta.length + ' previstas');
   setTxt('cntFiltroAtendidas', listaAtend.length);
-  setTxt('subFiltroAtendidas', brlCurto(listaAtend.reduce((a, c) => a + (c.vendido || 0), 0)));
+  setTxt('subFiltroAtendidas', 'Recebido ' + brl(recebidoSemana(sem)));   // valor recebido da semana, por extenso
   const tileOn = filtroAtend === 'atendidas' ? 'atendidas' : 'pendentes';
   const tP = document.getElementById('filtroAtendPendentes'), tA = document.getElementById('filtroAtendAtendidas');
   if (tP) tP.classList.toggle('on', tileOn === 'pendentes');
@@ -12688,8 +12693,7 @@ function abrirOpcoesPdfDia(dia) {
     + '<div style="width:40px;height:40px;border-radius:12px;background:var(--rose-light);color:var(--rose);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px;">' + icone + '</div>'
     + '<div><div style="font-size:14.5px;font-weight:800;color:var(--ink);">' + titulo + '</div><div style="font-size:12px;color:var(--ink-3);font-weight:500;margin-top:2px;line-height:1.35;">' + sub + '</div></div></button>';
   document.getElementById('pdfDiaOpcoes').innerHTML =
-      opcao('pdfEscolher(\'lista\')', '☰', 'Lista de uma folha', 'Só o nome e quanto pagou em Pix e em dinheiro. Cabe todo o dia numa folha.')
-    + opcao('pdfEscolher(\'fichas\')', '▤', 'Fichas completas', 'Uma ficha por consultora, com endereço, situação financeira e campos para preencher.');
+      opcao('pdfEscolher(\'lista\')', '☰', 'Lista de uma folha', 'Só o nome e quanto pagou em Pix e em dinheiro. Cabe todo o dia numa folha.');
   document.getElementById('modalPdfDia').classList.add('open');
 }
 function pdfEscolher(tipo) {
