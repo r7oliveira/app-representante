@@ -1072,6 +1072,24 @@ html[data-tema] #view-gerenciar #gerFiltrosRow{display:none!important;}
 html:not([data-tema="claro"]) .fk-tam{background:#242424;border-color:#353535;color:#E8E6E0;}
 html:not([data-tema="claro"]) .fk-tam:has(input:checked){background:#C9A96E;border-color:#C9A96E;color:#17130B;}
 @media (max-width:340px){.fk-duo{grid-template-columns:1fr;}}
+
+/* ===== CADASTRO DA CONSULTORA · mesma paleta de Atendimentos (modo claro) ===== */
+html[data-tema="claro"] #modalConsultora .modal-box{background:#F7F7F5!important;}
+html[data-tema="claro"] #modalConsultora .cm-head{background:#FFFFFF;border-bottom:1px solid #EAE8E3;}
+html[data-tema="claro"] #modalConsultora .cm-save,html[data-tema="claro"] #modalConsultora .btn-primary{background:#906538!important;color:#FFFFFF!important;border:0!important;box-shadow:0 8px 18px rgba(144,101,56,.25);}
+html[data-tema="claro"] #modalConsultora .btn-ghost{background:#FFFFFF!important;color:#906538!important;border:1px solid #EAE8E3!important;}
+html[data-tema="claro"] #modalConsultora .ai-photo-btn{background:#F4EAD2!important;border:1.5px dashed #906538!important;color:#906538!important;border-radius:18px;}
+html[data-tema="claro"] #modalConsultora .cm-sec{background:#FFFFFF!important;border:1px solid #EAE8E3;border-radius:20px;box-shadow:0 6px 22px rgba(25,25,25,.06);padding:16px;}
+html[data-tema="claro"] #modalConsultora .cm-sec-t{display:flex;align-items:center;gap:8px;color:#777777;letter-spacing:1.2px;}
+html[data-tema="claro"] #modalConsultora .cm-sec-t::before{content:"";width:14px;height:2px;border-radius:2px;background:#906538;}
+html[data-tema="claro"] #modalConsultora .field span{color:#191919;}
+html[data-tema="claro"] #modalConsultora .field input,html[data-tema="claro"] #modalConsultora .field select,html[data-tema="claro"] #modalConsultora .field textarea{background:#F7F7F5!important;border:1px solid #EAE8E3!important;color:#191919;}
+html[data-tema="claro"] #modalConsultora .field input:focus,html[data-tema="claro"] #modalConsultora .field select:focus,html[data-tema="claro"] #modalConsultora .field textarea:focus{border-color:#906538!important;background:#FFFFFF!important;}
+html[data-tema="claro"] #modalConsultora .field input::placeholder,html[data-tema="claro"] #modalConsultora .field textarea::placeholder{color:#9A9A95;}
+html[data-tema="claro"] #modalConsultora .cm-sec p,html[data-tema="claro"] #modalConsultora .cm-sec .hint,html[data-tema="claro"] #modalConsultora .fk-hint{color:#777777;}
+html[data-tema="claro"] #modalConsultora .chip-op{background:#FFFFFF;border:1px solid #EAE8E3;color:#191919;}
+html[data-tema="claro"] #modalConsultora .chip-op.on{background:#906538;border-color:#906538;color:#FFFFFF;}
+html[data-tema="claro"] #modalConsultora .fk-tam{background:#FFFFFF;border:1px solid #EAE8E3;}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -10674,8 +10692,16 @@ function consSetChip(grupo, valor) {
 function consRenderChips() {
   document.querySelectorAll('#modalConsultora .chip-op').forEach(b => b.classList.toggle('on', window._consChip[b.dataset.g] === b.dataset.v));
 }
+// Tira rótulos que a leitura por IA às vezes copia junto do endereço ("..., NÚMERO:", "Nº 123", "Rua:" etc.)
+function limparRotuloEndereco(end) {
+  let t = String(end || '');
+  t = t.replace(/\b(?:n[úu]mero|n[º°o]\.?|num\.?)\s*:?\s*(\d+[A-Za-z]?)/gi, ', $1');      // "NÚMERO: 123" → ", 123"
+  t = t.replace(/[,;\s-]*\b(?:n[úu]mero|n[º°]|num\.?)\s*:?\s*$/gi, '');                      // "..., NÚMERO:" sem valor → remove
+  t = t.replace(/^\s*(?:endere[çc]o|rua)\s*:\s*/i, '');                                     // "Endereço: Rua X"
+  return t.replace(/\s+,/g, ',').replace(/,\s*,/g, ',').replace(/[,\s]+$/, '').replace(/\s{2,}/g, ' ').trim();
+}
 function consSepararEndereco(end) {
-  const t = String(end || '').trim();
+  const t = limparRotuloEndereco(end);
   const m = t.match(/^(.*?)[,\s]+(\d+[A-Za-z]?)$/);
   return m ? { rua: m[1].trim(), numero: m[2] } : { rua: t, numero: '' };
 }
@@ -11190,7 +11216,7 @@ function salvarImportacao() {
     telefone: d.telefone || '',
     cpf: d.cpf || '',
     cidade: toUp(d.cidade || ''),
-    endereco: toUp(d.endereco || ''),
+    endereco: toUp(limparRotuloEndereco(d.endereco || '')),
     regiao: document.getElementById('impRegiao').value,
     status: 'ativa',
     criadoEm: new Date().toISOString()
