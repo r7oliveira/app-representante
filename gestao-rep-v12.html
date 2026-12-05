@@ -1032,6 +1032,9 @@ html[data-tema="claro"] #view-gerenciar .at-db-seta{color:#777777;display:flex;}
 html[data-tema="claro"] #view-gerenciar .at-dia-menu{background:#FFFFFF;border-color:#EAE8E3;box-shadow:0 14px 34px rgba(25,25,25,.14);}
 html[data-tema] #view-gerenciar .at-dia-wrap{position:relative;margin:0 0 14px;}
 html[data-tema] #view-gerenciar .at-tit2{margin-top:16px;}
+
+html[data-tema] .ac-ficha{padding:0 14px 14px;}
+html[data-tema] .ac-ficha .ger-btn{width:100%;justify-content:center;height:42px;font-size:14px;}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -3539,6 +3542,22 @@ html[data-tema] #view-gerenciar .at-tit2{margin-top:16px;}
         <div class="chip-row"><button type="button" class="chip-op" data-g="como" data-v="Indicação" onclick="consSetChip('como','Indicação')">Indicação</button><button type="button" class="chip-op" data-g="como" data-v="Instagram" onclick="consSetChip('como','Instagram')">Instagram</button><button type="button" class="chip-op" data-g="como" data-v="Facebook" onclick="consSetChip('como','Facebook')">Facebook</button><button type="button" class="chip-op" data-g="como" data-v="WhatsApp / status" onclick="consSetChip('como','WhatsApp / status')">WhatsApp / status</button><button type="button" class="chip-op" data-g="como" data-v="Porta a porta" onclick="consSetChip('como','Porta a porta')">Porta a porta</button><button type="button" class="chip-op" data-g="como" data-v="Evento / feira" onclick="consSetChip('como','Evento / feira')">Evento / feira</button><button type="button" class="chip-op" data-g="como" data-v="Anúncio" onclick="consSetChip('como','Anúncio')">Anúncio</button></div>
       </div>
       <label class="field" style="margin-bottom:0;"><span>Observações</span><textarea id="cRotaObs" rows="3" placeholder="EX.: INDICAÇÃO DA CARLA, PREFERE DEPOIS DAS 10H" oninput="maiusculo(this)" style="text-transform:uppercase;" autocapitalize="characters"></textarea></label>
+    </div>
+
+    <div class="cm-sec">
+      <div class="cm-sec-t">Ficha do kit</div>
+      <label class="field"><span>Vende mais (colocar mais) · um item por linha</span><textarea id="cFichaMais" rows="3" placeholder="EX.:&#10;LEGGING&#10;SUTIÃ SEM BOJO"></textarea></label>
+      <label class="field"><span>Não colocar ou vende pouco · um item por linha</span><textarea id="cFichaNao" rows="3" placeholder="EX.:&#10;MOLETOM&#10;VESTIDOS"></textarea></label>
+      <div class="field"><span>Tamanhos mais vendidos</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--ink);"><input type="checkbox" name="cFichaTam" value="P" style="width:18px;height:18px;"> P</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--ink);"><input type="checkbox" name="cFichaTam" value="M" style="width:18px;height:18px;"> M</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--ink);"><input type="checkbox" name="cFichaTam" value="G" style="width:18px;height:18px;"> G</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--ink);"><input type="checkbox" name="cFichaTam" value="GG" style="width:18px;height:18px;"> GG</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--ink);"><input type="checkbox" name="cFichaTam" value="XG" style="width:18px;height:18px;"> XG</label>
+        </div>
+      </div>
+      <label class="field" style="margin-bottom:0;"><span>Observações da ficha</span><textarea id="cFichaObs" rows="3" placeholder="Anotações para a montagem do kit"></textarea></label>
     </div>
 
     <div class="cm-sec">
@@ -7295,6 +7314,180 @@ document.addEventListener('click', function (e) {
     if (m && m.style.display !== 'none') { m.style.display = 'none'; const b = w.querySelector('.at-dia-btn'); if (b) b.classList.remove('open'); }
   });
 });
+
+// ===== FICHA DA CONSULTORA (uso interno · montagem do kit) =====
+// Quantidades por kit, copiadas da planilha "exemplo" (colunas P, M, G, GG, XG). 'X' = marca de modelo.
+const _FK = (n, a) => [n, a];
+const FICHA_KITS = {
+  pequeno: { titulo: 'PEQUENO',
+    esq: [_FK('Tanga fio normal – ( 2 ) modelos',['','X','X','X','']),_FK('Tanga bem fio – (   ) modelos',[]),_FK('Tanga normal – ( 1 ) modelos',['','X','X','X','']),_FK('Tanga senhora – (   ) modelos',[]),
+      _FK('Cuecas boxer Microfibra – Adulto',[]),_FK('Cuecas boxer Sem Costura – Adulto',['',1,1,1,'']),_FK('Cuecas boxer – Infantil',[]),_FK('Calcinha – Infantil',[]),
+      _FK('Sutiã sem bojo',['',1,1,1,'']),_FK('Calça jogging',[]),_FK('Camisetas – Masculina',['',1,1,'','']),_FK('Bermuda – masculina',['',1,1,'','']),
+      _FK('Moletom – Masculina',['',1,1,'','']),_FK('Legs – pretas / cinza / neutras',['',1,1,1,'']),_FK('Legs – coloridas azul / rosa e outros',['',1,1,'','']),_FK('Leg térmica',[])],
+    dir: [_FK('Pijama curto',[]),_FK('Pijama Comprido',[]),_FK('Blusa manga curta',['',1,1,'','']),_FK('Blusa manga longa',['',1,1,'','']),_FK('Conjunto térmico',['',1,1,'','']),
+      _FK('Bermudas e Shorts',['',1,1,'','']),_FK('Vestidos',['',1,1,'','']),_FK('Cropped ou Top',['',1,1,'','']),_FK('Conjuntos de lingerie',['',1,1,1,'']),_FK('Sutiãs variados',['',1,1,'','']),
+      _FK('Sutiãs reforçados',['','',1,1,'']),_FK('Roupas Infantil – feminino e masculino',['',1,1,'','']),_FK('Camisolas / Camisola longa',['',1,1,'','']),
+      _FK('Meias – feminina – ( 1 ) quantidades',[]),_FK('Meias – masculinas – ( 1 ) quantidades',[])] },
+  medio: { titulo: 'MÉDIO',
+    esq: [_FK('Tanga fio normal – ( 3 ) modelos',['','X','X','X','']),_FK('Tanga bem fio – ( 1 ) modelos',['','X','X','X','']),_FK('Tanga normal – ( 1 ) modelos',['','X','X','X','']),_FK('Tanga senhora – ( 1 ) modelos',['','X','X','X','']),
+      _FK('Cuecas boxer Microfibra – Adulto',['',1,1,1,'']),_FK('Cuecas boxer Sem Costura – Adulto',['',2,2,1,'']),_FK('Cuecas boxer – Infantil',[]),_FK('Calcinha – Infantil',[]),
+      _FK('Sutiã sem bojo',['',1,1,1,'']),_FK('Calça jogging',['',1,1,'','']),_FK('Camisetas – Masculina',['',1,1,'','']),_FK('Bermuda – masculina',['',1,1,'','']),
+      _FK('Moletom – Masculina',['',1,1,'','']),_FK('Legs – pretas / cinza / neutras',['',1,1,1,'']),_FK('Legs – coloridas azul / rosa e outros',['',1,1,1,'']),_FK('Leg térmica',['',1,1,'',''])],
+    dir: [_FK('Pijama curto',['',1,1,'','']),_FK('Pijama Comprido',['',1,1,'','']),_FK('Blusa manga curta',['',1,1,'','']),_FK('Blusa manga longa',['',1,1,'','']),_FK('Conjunto térmico',['',1,1,'','']),
+      _FK('Bermudas e Shorts',['',1,1,'','']),_FK('Vestidos',['',1,1,'','']),_FK('Cropped ou Top',['',1,1,'','']),_FK('Conjuntos de lingerie',['',2,2,1,'']),_FK('Sutiãs variados',['',1,1,'','']),
+      _FK('Sutiãs reforçados',['','',1,1,'']),_FK('Roupas Infantil – feminino e masculino',['',1,1,'','']),_FK('Camisolas / Camisola longa',['',1,1,'','']),
+      _FK('Meias – feminina – ( 1 ) quantidades',[]),_FK('Meias – masculinas – ( 1 ) quantidades',[])] },
+  grande: { titulo: 'GRANDE',
+    esq: [_FK('Tanga fio normal – ( 4 ) modelos',['','X','X','X','']),_FK('Tanga bem fio – ( 2 ) modelos',['','X','X','X','']),_FK('Tanga normal – ( 2 ) modelos',['','X','X','X','']),_FK('Tanga senhora – ( 1 ) modelos',['','X','X','X','']),
+      _FK('Cuecas boxer Microfibra – Adulto',['',2,2,2,'']),_FK('Cuecas boxer Sem Costura – Adulto',['',2,2,2,'']),_FK('Cuecas boxer – Infantil',['',1,1,1,'']),_FK('Calcinha – Infantil',['',1,1,1,'']),
+      _FK('Sutiã sem bojo',['',1,1,1,'']),_FK('Calça jogging',['',1,1,1,'']),_FK('Camisetas – Masculina',['',1,1,1,'']),_FK('Bermuda – masculina',['',1,1,1,'']),
+      _FK('Moletom – Masculina',['',1,1,1,'']),_FK('Legs – pretas / cinza / neutras',['',1,1,1,'']),_FK('Legs – coloridas azul / rosa e outros',['',1,1,1,'']),_FK('Leg térmica',['',1,1,1,''])],
+    dir: [_FK('Pijama curto',['',1,1,1,'']),_FK('Pijama Comprido',['',1,1,1,'']),_FK('Blusa manga curta',['',1,1,1,'']),_FK('Blusa manga longa',['',1,1,1,'']),_FK('Conjunto térmico',['',1,1,1,'']),
+      _FK('Bermudas e Shorts',['',1,1,1,'']),_FK('Vestidos',['',1,1,1,'']),_FK('Cropped ou Top',['',1,1,1,'']),_FK('Conjuntos de lingerie',['',2,2,1,'']),_FK('Sutiãs variados',['',1,1,1,'']),
+      _FK('Sutiãs reforçados',['','',1,1,'']),_FK('Roupas Infantil – feminino e masculino',['',1,1,1,'']),_FK('Camisolas / Camisola longa',['',1,1,1,'']),
+      _FK('Meias – feminina – ( 3 ) quantidades',[]),_FK('Meias – masculinas – ( 3 ) quantidades',[])] }
+};
+function abrirFichaKit(id) {
+  const c = DB.consultoras.find(x => x.id === id);
+  if (!c) return;
+  window._fichaKitId = id;
+  document.getElementById('fichaKitNome').textContent = c.nome;
+  const opcao = (kit, titulo, sub) =>
+    '<button type="button" onclick="gerarFichaConsultora(\'' + kit + '\')" style="width:100%;text-align:left;background:white;border:1.5px solid var(--border);border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer;font-family:var(--font);">'
+    + '<div style="width:40px;height:40px;border-radius:12px;background:var(--rose-light);color:var(--rose);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px;font-weight:800;">' + titulo.charAt(0) + '</div>'
+    + '<div><div style="font-size:14.5px;font-weight:800;color:var(--ink);">Kit ' + titulo.toLowerCase() + '</div><div style="font-size:12px;color:var(--ink-3);font-weight:500;margin-top:2px;">' + sub + '</div></div></button>';
+  document.getElementById('fichaKitOpcoes').innerHTML = opcao('pequeno', 'Pequeno', 'Ficha com as quantidades do kit pequeno') + opcao('medio', 'Médio', 'Ficha com as quantidades do kit médio') + opcao('grande', 'Grande', 'Ficha com as quantidades do kit grande');
+  document.getElementById('modalFichaKit').classList.add('open');
+}
+async function gerarFichaConsultora(kitKey) {
+  const c = DB.consultoras.find(x => x.id === window._fichaKitId);
+  const kit = FICHA_KITS[kitKey];
+  if (!c || !kit) return;
+  fecharModal('modalFichaKit');
+  let jsPDFClass;
+  try { jsPDFClass = await _garantirJsPDF(); }
+  catch (e) { alert('Não consegui carregar o gerador de PDF. Confira a internet e tente de novo.'); return; }
+  const doc = new jsPDFClass({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const W = 210, M = 12;
+  const CH = [166, 124, 82], TX = [24, 24, 24], TX2 = [110, 110, 110], LN = [150, 150, 150], NEU = [243, 242, 238];
+  const quebra = (txt, maxW) => {       // quebra de linha manual (respeita Enter)
+    const out = [];
+    String(txt || '').split(/\r?\n/).forEach(par => {
+      let atual = '';
+      par.split(/\s+/).filter(Boolean).forEach(pal => {
+        const t = atual ? atual + ' ' + pal : pal;
+        if (doc.getTextWidth(t) <= maxW) atual = t; else { if (atual) out.push(atual); atual = pal; }
+      });
+      out.push(atual);
+    });
+    return out;
+  };
+  const cortar = (txt, maxW) => { let t = String(txt || ''); if (doc.getTextWidth(t) <= maxW) return t; while (t.length > 3 && doc.getTextWidth(t + '...') > maxW) t = t.slice(0, -1); return t.trim() + '...'; };
+
+  // cabeçalho
+  doc.setFillColor(...CH); doc.rect(0, 0, W, 24, 'F');
+  doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.text('TIME ESTRELAS', M, 8);
+  doc.setFontSize(16); doc.text('FICHA DA CONSULTORA', M, 16);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.text('USO INTERNO – MONTAGEM DO KIT', M, 21);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.text('KIT ' + kit.titulo, W - M, 16, { align: 'right' });
+
+  // identificação
+  const secao = (txt, y) => { doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(...CH); doc.text(txt, M, y); doc.setDrawColor(...CH); doc.setLineWidth(0.5); doc.line(M, y + 1.6, W - M, y + 1.6); };
+  const campo = (rot, valor, x, y, larg) => {
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(...TX2); doc.text(rot, x, y);
+    const xv = x + doc.getTextWidth(rot) + 2;
+    doc.setDrawColor(...LN); doc.setLineWidth(0.25); doc.line(xv, y + 1, x + larg, y + 1);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.setTextColor(...TX); doc.text(cortar(valor, x + larg - xv - 1), xv + 1, y - 0.3);
+  };
+  secao('IDENTIFICAÇÃO', 32);
+  campo('CONSULTORA:', c.nome || '', M, 41, 116);
+  campo('CIDADE:', c.cidade || '', M + 122, 41, 64);
+  campo('CPF:', c.cpf || '', M, 50, 116);
+  campo('SETOR:', c.regiao || '', M + 122, 50, 64);
+  campo('TELEFONE:', c.telefone ? fmtTelefone(c.telefone) : '', M, 59, 116);
+
+  // três colunas
+  const cw1 = 62, cw2 = 62, gap = 4, x1 = M, x2 = M + cw1 + gap, x3 = M + cw1 + cw2 + gap * 2, cw3 = W - M - x3;
+  const cab = (txt, x, w, y) => { doc.setFillColor(...NEU); doc.rect(x, y, w, 7, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(...TX); doc.text(txt, x + 2, y + 4.7); };
+  const yc = 66;
+  cab('VENDE MAIS (COLOCAR MAIS)', x1, cw1, yc); cab('NÃO COLOCAR OU VENDE POUCO', x2, cw2, yc); cab('TAMANHOS MAIS VENDIDOS', x3, cw3, yc);
+  const lista = (txt, x, w) => {
+    const itens = String(txt || '').split(/\r?\n/).map(t => t.trim()).filter(Boolean);
+    for (let k = 0; k < 6; k++) {
+      const yy = yc + 14 + k * 6.2;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(...TX);
+      doc.text('•', x + 2, yy);
+      doc.setDrawColor(...LN); doc.setLineWidth(0.2); doc.line(x + 5, yy + 1, x + w, yy + 1);
+      if (itens[k]) { doc.setFont('helvetica', 'bold'); doc.text(cortar(itens[k], w - 8), x + 6, yy - 0.3); }
+    }
+  };
+  lista(c.fichaMais, x1, cw1); lista(c.fichaNao, x2, cw2);
+  // tamanhos (caixas com X)
+  const tams = ['P', 'M', 'G', 'GG', 'XG'], marc = c.fichaTamanhos || [];
+  const bw = (cw3 - 4) / 5;
+  tams.forEach((t, k) => {
+    const bx = x3 + 2 + k * bw;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(...TX); doc.text(t, bx + bw / 2 - 1.5 - (t.length > 1 ? 1 : 0), yc + 13);
+    doc.setDrawColor(70, 70, 70); doc.setLineWidth(0.3); doc.rect(bx + 1, yc + 15, bw - 3, bw - 3);
+    if (marc.includes(t)) { doc.setLineWidth(0.6); const a = bx + 1.6, b2 = bx + bw - 2.6, ya = yc + 15.6, yb = yc + 15 + bw - 3.6; doc.line(a, ya, b2, yb); doc.line(b2, ya, a, yb); }
+  });
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...TX2); doc.text('Marque com um X', x3 + 2, yc + 15 + bw + 2);
+  doc.setFillColor(...NEU); doc.rect(x3, yc + 36, cw3, 7, 'F');
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(...TX); doc.text('TAMANHO DO KIT', x3 + 2, yc + 40.7);
+  doc.setFillColor(...CH); doc.rect(x3, yc + 44, cw3, 9, 'F');
+  doc.setTextColor(255, 255, 255); doc.setFontSize(11); doc.text(kit.titulo, x3 + cw3 / 2, yc + 50.3, { align: 'center' });
+
+  // observações
+  const yo = 126;
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(...CH); doc.text('OBSERVAÇÕES:', M, yo);
+  doc.setDrawColor(...LN); doc.setLineWidth(0.25);
+  const obs = quebra(c.fichaObs, W - M * 2 - 4);
+  for (let k = 0; k < 3; k++) {
+    const yy = yo + 6 + k * 6;
+    doc.line(M, yy + 1, W - M, yy + 1);
+    if (obs[k]) { doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(...TX); doc.text(obs[k], M + 1, yy - 0.2); }
+  }
+
+  // linha de corte
+  doc.setDrawColor(120, 120, 120); doc.setLineWidth(0.3);
+  for (let xx = M; xx < W - M; xx += 4) doc.line(xx, 150, xx + 2, 150);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(...TX2); doc.text('recortar', W - M, 148.5, { align: 'right' });
+
+  // produtos
+  doc.setFillColor(...CH); doc.rect(M, 154, W - M * 2, 7, 'F');
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(255, 255, 255); doc.text('PRODUTOS E TAMANHOS – QUANTIDADES', M + 2, 158.8);
+  const colW = 90, nomeW = 55, cel = 7, rowH = 7.1;
+  const desenha = (rows, x0, extraNovidades) => {
+    let y = 163;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); doc.setTextColor(...TX2);
+    doc.text('PRODUTOS', x0 + 1, y + 3);
+    ['P', 'M', 'G', 'GG', 'XG'].forEach((t, k) => doc.text(t, x0 + nomeW + k * cel + cel / 2, y + 3, { align: 'center' }));
+    doc.setDrawColor(150, 150, 150); doc.setLineWidth(0.3); doc.line(x0, y + 4.5, x0 + colW, y + 4.5);
+    y += 5;
+    rows.forEach((r, i) => {
+      if (i % 2 === 0) { doc.setFillColor(...NEU); doc.rect(x0, y, colW, rowH, 'F'); }
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.6); doc.setTextColor(...TX);
+      doc.text(cortar(r[0], nomeW - 2), x0 + 1, y + rowH / 2 + 1.1);
+      for (let k = 0; k < 5; k++) {
+        const v = r[1][k], cx = x0 + nomeW + k * cel;
+        doc.setDrawColor(200, 200, 200); doc.setLineWidth(0.15); doc.rect(cx + 0.6, y + 0.6, cel - 1.2, rowH - 1.2);
+        if (v !== undefined && v !== '') { doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(...TX); doc.text(String(v), cx + cel / 2, y + rowH / 2 + 1.3, { align: 'center' }); }
+      }
+      y += rowH;
+    });
+    if (extraNovidades) {
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(7.6); doc.setTextColor(...TX);
+      doc.text('Colocar novidades que vieram da empresa:  ( X ) Sim   (   ) Não', x0 + 1, y + rowH / 2 + 1.1);
+    }
+  };
+  desenha(kit.esq, M, false);
+  desenha(kit.dir, M + colW + 6, true);
+
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(160, 155, 165);
+  doc.text('Time Estrelas · ' + (c.regiao || ''), M, 291);
+  const nomeArq = 'ficha-' + String(c.nome || 'consultora').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-kit-' + kitKey + '.pdf';
+  doc.save(nomeArq);
+}
 function rotuloDiaChip(dt, abrev) { return dt ? 'Dia ' + String(dt.getDate()).padStart(2, '0') + ' · ' + abrev : abrev; }
 function periodoDoHorario(h) {
   if (!h) return 'sem horário';
@@ -10452,9 +10645,10 @@ function consLerEndereco() {
            bairro: toUp(v('cBairro')), cidade: toUp(v('cCidade')), uf: v('cUf').toUpperCase() };
 }
 function consResetForm() {
-  ['cNome','cTel','cCpf','cAniv','cCep','cRua','cNumero','cComplemento','cBairro','cCidade','cUf','cRotaObs','cNomeRomance','cCodigoLib','cDebFavorita'].forEach(id => {
+  ['cNome','cTel','cCpf','cAniv','cCep','cRua','cNumero','cComplemento','cBairro','cCidade','cUf','cRotaObs','cNomeRomance','cCodigoLib','cDebFavorita','cFichaMais','cFichaNao','cFichaObs'].forEach(id => {
     const el = document.getElementById(id); if (el) el.value = '';
   });
+  document.querySelectorAll('input[name="cFichaTam"]').forEach(x => { x.checked = false; });
   document.getElementById('cDia').value = '';
   document.getElementById('cHorario').value = '';
   window._consChip = { como: '', cpf: '' }; consRenderChips();
@@ -10780,6 +10974,8 @@ function salvarConsultora() {
     regiao: document.getElementById('cRegiao').value,
     diaMelhor: document.getElementById('cDia').value, horarioMelhor: document.getElementById('cHorario').value,
     rotaObs: toUp(val('cRotaObs')),
+    fichaMais: val('cFichaMais'), fichaNao: val('cFichaNao'), fichaObs: val('cFichaObs'),
+    fichaTamanhos: [...document.querySelectorAll('input[name="cFichaTam"]:checked')].map(x => x.value),
     nomeRomance: toUp(val('cNomeRomance')) || nome, cpfStatus: window._consChip.cpf || '', codigoLiberacao: val('cCodigoLib'),
     comoChegou: window._consChip.como || '',
     novaConsultora: !!document.getElementById('cNovaConsultora').checked,
@@ -12392,6 +12588,7 @@ function renderGerenciar() {
     const semMax = Math.max(0, ...(DB.semanas || []).map(x => x.numero || 0));
     const svgI = (path, w) => '<svg width="' + (w||14) + '" height="' + (w||14) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">' + path + '</svg>';
     const icoPin = svgI('<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>', 12);
+    const icoFicha = svgI('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/>', 16);
     const icoNav = svgI('<polygon points="3 11 22 2 13 21 11 13 3 11"/>', 14);
     const icoZap = svgI('<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>', 14);
     let diaAtual = null, numDia = 0;
@@ -12451,6 +12648,7 @@ function renderGerenciar() {
           + '<button type="button" class="btn-mini fx" onclick="editarConsultora(\'' + c.id + '\')">Editar</button>'
           + '<button type="button" class="btn-ico" aria-label="Inativar" onclick="inativarConsultora(\'' + c.id + '\')">✕</button>'
         + '</div>'
+        + '<div class="ac-ficha"><button type="button" class="ger-btn" onclick="abrirFichaKit(\'' + c.id + '\')">' + icoFicha + 'Gerar ficha consultora</button></div>'
       + '</div>';
     }).join('');
   }
@@ -13154,6 +13352,8 @@ function editarConsultora(id) {
   set('cBairro', c.bairro); set('cCidade', c.cidade); set('cUf', c.uf);
   set('cDia', c.diaMelhor); set('cHorario', c.horarioMelhor);
   set('cRotaObs', c.rotaObs);
+  set('cFichaMais', c.fichaMais); set('cFichaNao', c.fichaNao); set('cFichaObs', c.fichaObs);
+  document.querySelectorAll('input[name="cFichaTam"]').forEach(x => { x.checked = (c.fichaTamanhos || []).includes(x.value); });
   set('cNomeRomance', c.nomeRomance || c.nome); set('cCodigoLib', c.codigoLiberacao);
   document.getElementById('cDebFavorita').value = typeof c.debitoFavorita === 'number' ? 'R$ ' + c.debitoFavorita.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
   window._consChip = { como: c.comoChegou || '', cpf: c.cpfStatus || '' }; consRenderChips();
@@ -14388,6 +14588,16 @@ if (!ACTIVE_PROFILE) {
     <div class="modal-title" style="margin-bottom:2px;">Gerar PDF do dia</div>
     <div id="pdfDiaNome" style="font-size:13px;color:var(--ink-3);font-weight:600;margin-bottom:16px;"></div>
     <div id="pdfDiaOpcoes" style="display:flex;flex-direction:column;gap:10px;"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalFichaKit" onclick="if(event.target===this)fecharModal('modalFichaKit')">
+  <div class="modal-box">
+    <button class="modal-close" onclick="fecharModal('modalFichaKit')">✕</button>
+    <div class="modal-title" style="margin-bottom:2px;">Gerar ficha da consultora</div>
+    <div id="fichaKitNome" style="font-size:13px;color:var(--ink-3);font-weight:600;margin-bottom:16px;"></div>
+    <div style="font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;">Tamanho do kit</div>
+    <div id="fichaKitOpcoes" style="display:flex;flex-direction:column;gap:10px;"></div>
   </div>
 </div>
 
