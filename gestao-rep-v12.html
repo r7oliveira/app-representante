@@ -1004,6 +1004,34 @@ html[data-tema="claro"] body:has(#view-atendimentos-lista.active) .nav-item{colo
 html[data-tema="claro"] body:has(#view-atendimentos-lista.active) .nav-item.active{background:#F6EFE0!important;color:#906538!important;box-shadow:none!important;}
 html:not([data-tema="claro"]) #view-atendimentos-lista .at-acomp .tile-status{background:#1B1B1B!important;border-color:#2E2E2E!important;}
 html:not([data-tema="claro"]) #view-atendimentos-lista .at-acomp .tile-status.on{border-color:#C9A96E!important;}
+
+/* Consultoras: mesmo filtro por dia dos Atendimentos */
+html[data-tema] #view-gerenciar .at-tit{display:flex;align-items:center;gap:8px;font-size:10.5px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--ink-3);margin:0 2px 8px;}
+html[data-tema] #view-gerenciar .at-tit::before{content:"";width:14px;height:2px;border-radius:2px;background:var(--rose);}
+html[data-tema] #view-gerenciar .at-tit2{margin-top:16px;}
+html[data-tema] #view-gerenciar .at-dia-wrap{position:relative;margin:0;}
+html[data-tema] #view-gerenciar .at-dia-btn{width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;min-height:46px;background:var(--surface)!important;border:1.5px solid var(--border)!important;border-radius:12px;color:var(--ink)!important;font-family:var(--font);font-size:14px;font-weight:700;cursor:pointer;text-align:left;box-sizing:border-box;}
+html[data-tema] #view-gerenciar .at-dia-btn.open{border-color:var(--rose)!important;}
+html[data-tema] #view-gerenciar .at-db-ico{color:var(--rose);font-size:13px;}
+html[data-tema] #view-gerenciar .at-db-txt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+html[data-tema] #view-gerenciar .at-db-n{font-size:11.5px;font-weight:800;color:var(--ink-3);background:var(--border);border-radius:10px;padding:2px 9px;}
+html[data-tema] #view-gerenciar .at-db-seta{color:var(--ink-3);font-size:13px;transition:transform .15s;}
+html[data-tema] #view-gerenciar .at-dia-btn.open .at-db-seta{transform:rotate(180deg);}
+html[data-tema] #view-gerenciar .at-dia-menu{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:var(--white);border:1px solid var(--border);border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.35);padding:6px;max-height:320px;overflow-y:auto;}
+html[data-tema] #view-gerenciar .at-dia-item{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 12px;border:0!important;border-radius:10px;background:transparent!important;color:var(--ink-2)!important;font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;text-align:left;}
+html[data-tema] #view-gerenciar .at-dia-item.on{background:rgba(201,169,110,.18)!important;color:var(--ink)!important;font-weight:800;}
+html[data-tema] #view-gerenciar .at-dia-item.on .at-di-l::before{content:"✓ ";color:var(--rose);}
+html[data-tema] #view-gerenciar .at-di-n{font-size:11.5px;font-weight:800;color:var(--ink-3);}
+html[data-tema] #view-gerenciar .at-hoje{font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;margin-left:8px;padding:2px 7px;border-radius:8px;background:var(--rose);color:#17130B;}
+html[data-tema="claro"] #view-gerenciar .at-tit{color:#777777;}
+html[data-tema="claro"] #view-gerenciar .at-dia-btn{background:#FFFFFF!important;border:1px solid #EAE8E3!important;border-radius:999px;box-shadow:0 2px 8px rgba(25,25,25,.04);}
+html[data-tema="claro"] #view-gerenciar .at-db-ico{color:#906538;display:flex;}
+html[data-tema="claro"] #view-gerenciar .at-db-txt{color:#191919;}
+html[data-tema="claro"] #view-gerenciar .at-db-n{background:#F4EAD2;color:#191919;}
+html[data-tema="claro"] #view-gerenciar .at-db-seta{color:#777777;display:flex;}
+html[data-tema="claro"] #view-gerenciar .at-dia-menu{background:#FFFFFF;border-color:#EAE8E3;box-shadow:0 14px 34px rgba(25,25,25,.14);}
+html[data-tema] #view-gerenciar .at-dia-wrap{position:relative;margin:0 0 14px;}
+html[data-tema] #view-gerenciar .at-tit2{margin-top:16px;}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -2780,12 +2808,14 @@ html:not([data-tema="claro"]) #view-atendimentos-lista .at-acomp .tile-status.on
     </div>
 
     <!-- Dias de atendimento (só aparece quando as consultoras têm dia salvo) -->
-    <div id="gerDiasRow" style="display:none;gap:8px;overflow-x:auto;padding-bottom:12px;-webkit-overflow-scrolling:touch;"></div>
+    <div id="gerDiasTitulo" class="at-tit" style="display:none;">Filtrar por dia</div>
+    <div id="gerDiasRow" style="display:none;margin-bottom:14px;"></div>
 
     <!-- Filtros -->
     <div id="gerFiltrosRow" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;"></div>
 
     <!-- Busca por nome, em todos os setores -->
+    <div class="at-tit">Buscar consultora</div>
     <div style="margin:0 0 16px;position:relative;">
       <input type="text" id="buscaConsultorasGlobal" oninput="renderGerenciar()" placeholder="Buscar consultora em todos os setores..." style="width:100%;border:1.5px solid var(--border);border-radius:12px;padding:10px 36px 10px 36px;font-size:13px;font-family:var(--font);color:var(--ink);background:white;outline:none;box-sizing:border-box;">
       <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--ink-3);">🔍</span>
@@ -7250,18 +7280,20 @@ const ICONES_ACOMP = {
 };
 function atToggleMenuDia(ev) {
   if (ev) ev.stopPropagation();
-  const m = document.querySelector('#atendDiasRow .at-dia-menu');
+  const w = ev && ev.currentTarget ? ev.currentTarget.closest('.at-dia-wrap') : document.querySelector('.at-dia-wrap');
+  const m = w && w.querySelector('.at-dia-menu');
   if (!m) return;
   const abrir = m.style.display === 'none';
   m.style.display = abrir ? 'block' : 'none';
-  const b = document.querySelector('#atendDiasRow .at-dia-btn');
+  const b = w.querySelector('.at-dia-btn');
   if (b) b.classList.toggle('open', abrir);
 }
 document.addEventListener('click', function (e) {
-  const w = document.getElementById('atendDiasRow');
-  if (!w || w.contains(e.target)) return;
-  const m = w.querySelector('.at-dia-menu');
-  if (m && m.style.display !== 'none') { m.style.display = 'none'; const b = w.querySelector('.at-dia-btn'); if (b) b.classList.remove('open'); }
+  document.querySelectorAll('.at-dia-wrap').forEach(w => {
+    if (w.contains(e.target)) return;
+    const m = w.querySelector('.at-dia-menu');
+    if (m && m.style.display !== 'none') { m.style.display = 'none'; const b = w.querySelector('.at-dia-btn'); if (b) b.classList.remove('open'); }
+  });
 });
 function rotuloDiaChip(dt, abrev) { return dt ? 'Dia ' + String(dt.getDate()).padStart(2, '0') + ' · ' + abrev : abrev; }
 function periodoDoHorario(h) {
@@ -7872,6 +7904,10 @@ function goTo(v) {
   if (v === 'atendimentos-lista') {
     const ant = viewHistory[viewHistory.length - 1];
     if (window._filtroDiaAtend === undefined || (ant !== 'atendimento' && ant !== 'rota' && ant !== 'atendimentos-lista')) { window._filtroDiaAtend = '*'; window._filtroStatusAtend = ''; }
+  }
+  if (v === 'gerenciar') {   // Consultoras: o filtro de dia começa em "Todos os dias" ao abrir a tela
+    const ant2 = viewHistory[viewHistory.length - 1];
+    if (ant2 !== 'gerenciar' && ant2 !== 'atendimento') window._gerDia = '';
   }
   viewHistory.push(v);
 
@@ -12195,7 +12231,7 @@ function renderGerenciar() {
   if (termoGer) {
     document.getElementById('gerSecaoRegioes').style.display = 'none';
     const fr = document.getElementById('gerFiltrosRow'); if (fr) fr.style.display = 'none';
-    const frd = document.getElementById('gerDiasRow'); if (frd) frd.style.display = 'none';
+    const frd = document.getElementById('gerDiasRow'); if (frd) frd.style.display = 'none'; const frt = document.getElementById('gerDiasTitulo'); if (frt) frt.style.display = 'none';
     const acoesTopoEl = document.getElementById('gerAcoesTopo');
     if (acoesTopoEl) acoesTopoEl.style.display = 'none';
     const resultados = DB.consultoras
@@ -12296,34 +12332,29 @@ function renderGerenciar() {
 
   // Dias de atendimento salvos nas consultoras deste setor (igual aos botões de dia dos Atendimentos)
   const diasGer = [...DIAS_ORDEM_ROTA, 'Sem dia definido'].map(d => ({ dia: d, qtd: ativas.filter(c => (c.diaMelhor || 'Sem dia definido') === d).length })).filter(x => x.qtd > 0);
-  let diaGer = window._gerDia;                                   // undefined = ainda não escolheu · '' = mostrando todos os dias
-  if (diaGer && !diasGer.some(x => x.dia === diaGer)) diaGer = undefined;
-  if (diasGer.length <= 1) diaGer = '';
-  else if (diaGer === undefined) {
-    const hojeNome = nomeDiaHoje();
-    diaGer = (infoSetor && infoSetor.atual && diasGer.some(x => x.dia === hojeNome)) ? hojeNome : diasGer[0].dia;
-  }
+  let diaGer = window._gerDia;                                   // undefined/'' = "Todos os dias" (padrão) · senão o dia escolhido no menu
+  if (diaGer === undefined) diaGer = '';
+  if (diaGer && !DIAS_ORDEM_ROTA.includes(diaGer) && !diasGer.some(x => x.dia === diaGer)) diaGer = '';
   window._gerDia = diaGer;
   const rowDiasGer = document.getElementById('gerDiasRow');
+  const tituloDiaGer = document.getElementById('gerDiasTitulo');
   if (rowDiasGer) {
-    if (diasGer.length > 1) {
+    if (ativas.length > 0) {
       const hojeNome2 = nomeDiaHoje();
-      rowDiasGer.innerHTML = '<button type="button" onclick="gerDia(\'\')" data-ativo="' + (diaGer === '' ? 1 : 0) + '" style="flex-shrink:0;border-radius:14px;padding:8px 13px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;font-family:var(--font);border:1.5px solid ' + (diaGer === '' ? 'var(--ink)' : 'var(--border)') + ';background:' + (diaGer === '' ? 'var(--ink)' : 'white') + ';color:' + (diaGer === '' ? 'white' : 'var(--ink-2)') + ';">Todos <span style="opacity:.7;font-weight:700;">(' + ativas.length + ')</span></button>'
-      + diasGer.map(x => {
-        const idx = DIAS_ORDEM_ROTA.indexOf(x.dia);
-        const dt = (infoSetor && idx >= 0) ? new Date(infoSetor.segunda.getTime() + idx * 86400000) : null;
-        const abrev = x.dia === 'Sem dia definido' ? 'Sem dia' : x.dia.replace('-feira', '').slice(0, 3);
-        const ativo = x.dia === diaGer;
-        const ehHoje = infoSetor && infoSetor.atual && x.dia === hojeNome2;
-        return '<button type="button" onclick="gerDia(\'' + x.dia + '\')" data-ativo="' + (ativo ? 1 : 0) + '" style="flex-shrink:0;border-radius:14px;padding:8px 13px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;font-family:var(--font);border:1.5px solid ' + (ativo ? 'var(--ink)' : 'var(--border)') + ';background:' + (ativo ? 'var(--ink)' : 'white') + ';color:' + (ativo ? 'white' : 'var(--ink-2)') + ';">'
-          + rotuloDiaChip(dt, abrev) + ' <span style="opacity:.7;font-weight:700;">(' + x.qtd + ')</span>'
-          + (ehHoje ? '<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:' + (ativo ? 'white' : 'var(--rose)') + ';margin-left:6px;vertical-align:middle;"></span>' : '')
-          + '</button>';
-      }).join('');
-      rowDiasGer.style.display = 'flex';
-      const bAtG = rowDiasGer.querySelector('[data-ativo="1"]');
-      if (bAtG) rowDiasGer.scrollLeft = Math.max(0, bAtG.offsetLeft - (rowDiasGer.clientWidth - bAtG.offsetWidth) / 2);
-    } else { rowDiasGer.innerHTML = ''; rowDiasGer.style.display = 'none'; }
+      const qtdDe = d => (diasGer.find(x => x.dia === d) || { qtd: 0 }).qtd;
+      const itensG = [{ r: 'Todos os dias', q: ativas.length, a: diaGer === '', d: '', h: false }].concat(
+        [...DIAS_ORDEM_ROTA, 'Sem dia definido'].filter(d => d !== 'Sem dia definido' || qtdDe(d) > 0).map(d => {
+          const idx = DIAS_ORDEM_ROTA.indexOf(d);
+          const dt = (infoSetor && idx >= 0) ? new Date(infoSetor.segunda.getTime() + idx * 86400000) : null;
+          return { r: dt ? d + ' · ' + String(dt.getDate()).padStart(2, '0') : d, q: qtdDe(d), a: d === diaGer, d: d, h: !!(infoSetor && infoSetor.atual && d === hojeNome2) };
+        }));
+      const atualG = itensG.find(i => i.a) || itensG[0];
+      rowDiasGer.className = 'at-dia-wrap';
+      rowDiasGer.innerHTML = '<button type="button" class="at-dia-btn" aria-haspopup="listbox" onclick="atToggleMenuDia(event)"><span class="at-db-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span><span class="at-db-txt">' + atualG.r + '</span><span class="at-db-n">' + atualG.q + '</span><span class="at-db-seta"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span></button>'
+        + '<div class="at-dia-menu" role="listbox" style="display:none;">' + itensG.map(i => '<button type="button" role="option" class="at-dia-item' + (i.a ? ' on' : '') + '" onclick="gerDia(\'' + i.d + '\')"><span class="at-di-l">' + i.r + (i.h ? '<i class="at-hoje">hoje</i>' : '') + '</span><span class="at-di-n">' + i.q + '</span></button>').join('') + '</div>';
+      rowDiasGer.style.display = 'block';
+      if (tituloDiaGer) tituloDiaGer.style.display = 'flex';
+    } else { rowDiasGer.innerHTML = ''; rowDiasGer.style.display = 'none'; if (tituloDiaGer) tituloDiaGer.style.display = 'none'; }
   }
   const ativasDoDia = diaGer ? ativas.filter(c => (c.diaMelhor || 'Sem dia definido') === diaGer) : ativas;
   {   // título da lista: o dia que vai ser atendido (com a data) — ou "Todos os dias"
