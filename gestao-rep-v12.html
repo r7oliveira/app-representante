@@ -7409,9 +7409,8 @@ async function gerarFichaConsultora(kitKey) {
   doc.setFillColor(...CH); doc.rect(0, 0, W, 24, 'F');
   doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.text('TIME ESTRELAS', M, 8);
   doc.setFontSize(16); doc.text('FICHA DA CONSULTORA', M, 16);
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.text('USO INTERNO – MONTAGEM DO KIT', M, 21);
   // logo Time Estrelas (versão branca) direto no cabeçalho, canto direito
-  try { doc.addImage('data:image/png;base64,' + FICHA_LOGO_B64, 'PNG', W - M - 38, 2.4, 38, 19.8); } catch (e) { doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(255, 255, 255); doc.text('TIME ESTRELAS', W - M, 14, { align: 'right' }); }
+  try { doc.addImage('data:image/png;base64,' + FICHA_LOGO_B64, 'PNG', W - M - 33, 4.6, 33, 17.2); } catch (e) { doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(255, 255, 255); doc.text('TIME ESTRELAS', W - M, 14, { align: 'right' }); }
 
   // identificação
   const secao = (txt, y) => { doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(...CH); doc.text(txt, M, y); doc.setDrawColor(...CH); doc.setLineWidth(0.5); doc.line(M, y + 1.6, W - M, y + 1.6); };
