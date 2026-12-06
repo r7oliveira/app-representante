@@ -1166,6 +1166,17 @@ html[data-tema="claro"] #view-gerenciar .ac-card .ger-st{color:#4F8564;}
 html[data-tema="claro"] #view-gerenciar .ac-card .ac-end,html[data-tema="claro"] #view-gerenciar .ac-card .ac-cidade{color:#6E6E6E;}
 html[data-tema="claro"] #view-gerenciar .ac-card .ac-acoes .btn-ico{color:#6E6E6E;}
 html[data-tema="claro"] #view-gerenciar .ac-card .ac-ficha .ger-btn{color:#A07E57!important;}
+
+/* Consultora: conteúdo em largura total, alinhado com os botões (avatar só ao lado do nome/cidade) */
+html[data-tema] #view-gerenciar .ac-card .ac-top{display:grid!important;grid-template-columns:46px 1fr;column-gap:12px;align-items:start;padding:16px 16px 0!important;}
+html[data-tema] #view-gerenciar .ac-card .ac-main{display:contents!important;}
+html[data-tema] #view-gerenciar .ac-card .ac-time{grid-column:1;grid-row:1 / span 2;width:46px!important;}
+html[data-tema] #view-gerenciar .ac-card .ac-linha1{grid-column:2;grid-row:1;}
+html[data-tema] #view-gerenciar .ac-card .ac-cidade{grid-column:2;grid-row:2;}
+html[data-tema] #view-gerenciar .ac-card .ac-end,html[data-tema] #view-gerenciar .ac-card .ger-visita,html[data-tema] #view-gerenciar .ac-card .ger-stats,html[data-tema] #view-gerenciar .ac-card .ac-chips,html[data-tema] #view-gerenciar .ac-card .ac-obs{grid-column:1 / -1;}
+html[data-tema] #view-gerenciar .ac-card .ac-end{margin-top:8px;}
+html[data-tema] #view-gerenciar .ac-card .ac-chips{padding-bottom:12px;}
+html[data-tema] #view-gerenciar .ac-card .ger-av{width:44px;height:44px;font-size:15px;}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
