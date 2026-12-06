@@ -1118,6 +1118,10 @@ html[data-tema="claro"] #view-gerenciar .ger-kpis{background:#FFFFFF;border-colo
 html[data-tema="claro"] #view-gerenciar .ger-kpis .tile-resumo + .tile-resumo{border-left-color:#F0EEE9!important;}
 html[data-tema="claro"] #view-gerenciar #gerAtivas{color:#906538!important;}
 html[data-tema="claro"] #view-gerenciar #gerInativas{color:#191919!important;}
+html[data-tema] #view-gerenciar .ger-kpis .tile-resumo{position:relative;}
+html[data-tema] #view-gerenciar .ger-kpis .tile-resumo::after{content:"";position:absolute;left:16px;right:16px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--rose);opacity:0;}
+html[data-tema] #view-gerenciar .ger-kpis .tile-resumo.on::after{opacity:1;}
+html[data-tema="claro"] #view-gerenciar .ger-kpis .tile-resumo::after{background:#906538;}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -2872,7 +2876,7 @@ html[data-tema="claro"] #view-gerenciar #gerInativas{color:#191919!important;}
 
   <div class="scroll-body" style="padding:0 16px 80px;">
     <div class="ger-kpis" style="margin:16px 0 18px;">
-      <div class="tile-resumo" style="cursor:default;">
+      <div class="tile-resumo on" style="cursor:default;">
         <div class="tile-num" id="gerAtivas">0</div>
         <div class="tile-lbl">Ativas</div>
         <div class="tile-sub" id="gerAtivasSub">neste setor</div>
