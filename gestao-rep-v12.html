@@ -1177,6 +1177,28 @@ html[data-tema] #view-gerenciar .ac-card .ac-end,html[data-tema] #view-gerenciar
 html[data-tema] #view-gerenciar .ac-card .ac-end{margin-top:8px;}
 html[data-tema] #view-gerenciar .ac-card .ac-chips{padding-bottom:12px;}
 html[data-tema] #view-gerenciar .ac-card .ger-av{width:44px;height:44px;font-size:15px;}
+
+/* Consultora: painel financeiro (sem cards/botões) */
+html[data-tema] #view-gerenciar .ac-card .ger-fin,html[data-tema] #view-gerenciar .ac-card .ger-fin2{grid-column:1 / -1;display:grid;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid #ECEBE7;}
+html[data-tema] #view-gerenciar .ac-card .ger-fin{grid-template-columns:1fr 1fr;}
+html[data-tema] #view-gerenciar .ac-card .ger-fin2{grid-template-columns:.8fr 1.2fr;}
+html[data-tema] #view-gerenciar .ac-card .gf-i,html[data-tema] #view-gerenciar .ac-card .gf-m{display:flex;align-items:center;gap:10px;min-width:0;background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;}
+html[data-tema] #view-gerenciar .ac-card .gf-i + .gf-i,html[data-tema] #view-gerenciar .ac-card .gf-m + .gf-m{border-left:1px solid #ECEBE7!important;padding-left:14px!important;}
+html[data-tema] #view-gerenciar .ac-card .gf-ic{color:#906538;display:flex;flex-shrink:0;}
+html[data-tema] #view-gerenciar .ac-card .gf-t{min-width:0;}
+html[data-tema] #view-gerenciar .ac-card .gf-l{font-size:12px;font-weight:600;color:#777777;line-height:1.2;}
+html[data-tema] #view-gerenciar .ac-card .gf-v{font-size:17px;font-weight:800;color:#171717;letter-spacing:-.4px;white-space:nowrap;line-height:1.25;margin-top:1px;}
+html[data-tema] #view-gerenciar .ac-card .gf-v small{font-size:11px;font-weight:600;color:#8A8A85;letter-spacing:0;}
+html[data-tema] #view-gerenciar .ac-card .gf-m{gap:7px;}
+html[data-tema] #view-gerenciar .ac-card .gf-m .gf-l{font-size:12.5px;margin:0;}
+html[data-tema] #view-gerenciar .ac-card .gf-m .gf-v{font-size:16px;margin:0;}
+html[data-tema] #view-gerenciar .ac-card .gf-v[style*="var(--red)"]{color:#A0524D!important;}
+html[data-tema]:not([data-tema="claro"]) #view-gerenciar .ac-card .gf-v{color:var(--ink);}
+html[data-tema]:not([data-tema="claro"]) #view-gerenciar .ac-card .gf-ic{color:var(--rose);}
+html[data-tema] #view-gerenciar .ac-card .ger-fin2{margin-bottom:2px;}
+html[data-tema] #view-gerenciar .ac-card .ac-top{row-gap:0!important;}
+html[data-tema] #view-gerenciar .ac-card .ger-visita{margin-top:6px;}
+html[data-tema] #view-gerenciar .ac-card .ger-fin2{padding-bottom:0;}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -12751,6 +12773,10 @@ function renderGerenciar() {
     const icoPin = svgI('<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>', 12);
     const icoFicha = svgI('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/>', 16);
     const icoNav = svgI('<polygon points="3 11 22 2 13 21 11 13 3 11"/>', 14);
+    const icoMoedas = svgI('<ellipse cx="9" cy="6" rx="6" ry="2.5"/><path d="M3 6v4c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V6"/><path d="M3 10v4c0 1.4 2.7 2.5 6 2.5"/><path d="M15 11.5c3 .1 6 1 6 2.5v4c0 1.4-2.7 2.5-6 2.5s-6-1.1-6-2.5v-4"/>', 26);
+    const icoCarteira = svgI('<path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><path d="M16 14h4"/>', 26);
+    const icoBarras = svgI('<rect x="3" y="14" width="4" height="7" rx="1"/><rect x="10" y="9" width="4" height="12" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/>', 20);
+    const icoEtiqueta = svgI('<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/>', 20);
     const icoZap = svgI('<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>', 14);
     let diaAtual = null, numDia = 0;
     listaAt.innerHTML = ativasFiltradas.map((c, i) => {
@@ -12780,8 +12806,6 @@ function renderGerenciar() {
           + (c.horarioMelhor ? ' · ' + c.horarioMelhor : '') + (dt ? ' · sem. ' + infoSetor.numero : '');
       }
       const chips = [];
-      chips.push('<span class="chip">Score ' + scoreAtualDe(c) + '</span>');
-      if (tk) chips.push('<span class="chip">Ticket ' + brl(tk.valor) + '</span>');
       if (c.novaConsultora || c.codigoLiberacao) chips.push('<span class="chip blue">Consultora nova' + (c.codigoLiberacao ? ' · Liberada · cód. ' + String(c.codigoLiberacao).replace(/[<>&"]/g, '') : '') + '</span>');
       if (!c.endereco) chips.push('<span class="chip amber">Sem rua e número</span>');
       // só a cidade (sem rua): "Gramado/RS"
@@ -12795,11 +12819,15 @@ function renderGerenciar() {
             + (cidadeCard ? '<div class="ac-cidade"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' + cidadeCard + '</div>' : '')
             + '<div class="ac-end">' + ultTxt.charAt(0).toUpperCase() + ultTxt.slice(1) + '</div>'
             + (visita ? '<div class="ger-visita">' + visita + '</div>' : '')
-            + '<div class="ger-stats">'
-              + '<div><div class="ger-lbl">Último valor pago</div><div class="ger-val">' + (ult ? brl(aPagarDe(ult.reg)) + ' <small>· sem. ' + ult.sem.numero + '</small>' : '—') + '</div></div>'
-              + '<div><div class="ger-lbl">Em aberto</div><div class="ger-val" style="color:' + (deb > 0 ? 'var(--red)' : 'var(--ink)') + ';">' + brl(deb) + '</div></div>'
+            + '<div class="ger-fin">'
+              + '<div class="gf-i"><span class="gf-ic">' + icoMoedas + '</span><div class="gf-t"><div class="gf-l">Último valor pago</div><div class="gf-v">' + (ult ? brl(aPagarDe(ult.reg)) + ' <small>· sem. ' + ult.sem.numero + '</small>' : '—') + '</div></div></div>'
+              + '<div class="gf-i"><span class="gf-ic">' + icoCarteira + '</span><div class="gf-t"><div class="gf-l">Em aberto</div><div class="gf-v" style="color:' + (deb > 0 ? 'var(--red)' : 'var(--ink)') + ';">' + brl(deb) + '</div></div></div>'
             + '</div>'
-            + '<div class="ac-chips">' + chips.join('') + '</div>'
+            + '<div class="ger-fin2">'
+              + '<div class="gf-m"><span class="gf-ic">' + icoBarras + '</span><span class="gf-l">Score</span><span class="gf-v">' + scoreAtualDe(c) + '</span></div>'
+              + '<div class="gf-m"><span class="gf-ic">' + icoEtiqueta + '</span><span class="gf-l">Ticket médio</span><span class="gf-v">' + (tk ? brl(tk.valor) : '—') + '</span></div>'
+            + '</div>'
+            + (chips.length ? '<div class="ac-chips">' + chips.join('') + '</div>' : '')
             + (c.rotaObs ? '<div class="ac-obs">' + c.rotaObs + '</div>' : '')
           + '</div>'
         + '</div>'
