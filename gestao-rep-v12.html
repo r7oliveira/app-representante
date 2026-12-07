@@ -1172,7 +1172,7 @@ html[data-tema] #view-gerenciar .ac-card .ac-top{display:grid!important;grid-tem
 html[data-tema] #view-gerenciar .ac-card .ac-main{display:contents!important;}
 html[data-tema] #view-gerenciar .ac-card .ac-time{grid-column:1;grid-row:1 / span 2;width:46px!important;}
 html[data-tema] #view-gerenciar .ac-card .ac-linha1{grid-column:2;grid-row:1;}
-html[data-tema] #view-gerenciar .ac-card .ac-cidade{grid-column:2;grid-row:2;}
+html[data-tema] #view-gerenciar .ac-card .ac-cidade,html[data-tema] #view-gerenciar .ac-card .ac-vende{grid-column:2;}
 html[data-tema] #view-gerenciar .ac-card .ac-end,html[data-tema] #view-gerenciar .ac-card .ger-visita,html[data-tema] #view-gerenciar .ac-card .ger-stats,html[data-tema] #view-gerenciar .ac-card .ac-chips,html[data-tema] #view-gerenciar .ac-card .ac-obs{grid-column:1 / -1;}
 html[data-tema] #view-gerenciar .ac-card .ac-end{margin-top:8px;}
 html[data-tema] #view-gerenciar .ac-card .ac-chips{padding-bottom:12px;}
@@ -1218,6 +1218,30 @@ html:not([data-tema="claro"]) .ger-troc-op{background:var(--t-card2,#222);border
 html:not([data-tema="claro"]) .fk-chip{background:var(--t-card2,#262626);border-color:rgba(255,255,255,.1);color:var(--ink);}
 html:not([data-tema="claro"]) .fk-chip.on.mais{background:rgba(62,207,142,.18);border-color:#3ECF8E;color:#3ECF8E;}
 html:not([data-tema="claro"]) .fk-chip.on.nao{background:rgba(255,153,153,.15);border-color:#FF9999;color:#FF9999;}
+
+html[data-tema] #view-gerenciar .ac-card .ac-vende{font-size:12.5px;font-weight:600;color:#777777;margin-top:2px;}
+html[data-tema] #view-gerenciar .ac-card .ac-vende b{color:#906538;font-weight:800;}
+
+/* Semana concluída */
+#modalFechamento .fch-box{overflow:hidden;}
+#modalFechamento .fch-selo{display:flex;justify-content:center;margin-bottom:10px;}
+#modalFechamento .fch-tit{font-size:24px;font-weight:800;color:var(--ink);letter-spacing:-.4px;}
+#modalFechamento .fch-c{stroke-dasharray:183;stroke-dashoffset:183;}
+#modalFechamento .fch-v{stroke-dasharray:50;stroke-dashoffset:50;}
+#modalFechamento .fch-anim .fch-c{animation:fchDraw .7s ease-out .05s forwards;}
+#modalFechamento .fch-anim .fch-v{animation:fchDraw .5s ease-out .6s forwards;}
+#modalFechamento .fch-anim .fch-selo{animation:fchPop .8s cubic-bezier(.2,1.6,.4,1) both;}
+#modalFechamento .fch-anim .fch-tit{animation:fchUp .6s ease-out .35s both;}
+#modalFechamento .fch-anim .fch-grid > div{animation:fchTile .55s cubic-bezier(.2,1.4,.4,1) both;}
+#modalFechamento .fch-anim .fch-grid > div:nth-child(1){animation-delay:.35s}
+#modalFechamento .fch-anim .fch-grid > div:nth-child(2){animation-delay:.45s}
+#modalFechamento .fch-anim .fch-grid > div:nth-child(3){animation-delay:.55s}
+#modalFechamento .fch-anim .fch-grid > div:nth-child(4){animation-delay:.65s}
+#modalFechamento .fch-anim .fch-btns{animation:fchUp .6s ease-out .9s both;}
+@keyframes fchDraw{to{stroke-dashoffset:0}}
+@keyframes fchPop{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes fchUp{0%{transform:translateY(14px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes fchTile{0%{transform:scale(.7);opacity:0}100%{transform:none;opacity:1}}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -12849,7 +12873,8 @@ function renderGerenciar() {
         + '<div class="ac-top" style="border-bottom:1px solid var(--border);" onclick="editarConsultora(\'' + c.id + '\')">'
           + '<div class="ac-time" style="width:40px;"><div class="ger-av">' + numDia + '</div></div>'
           + '<div class="ac-main">'
-            + '<div class="ac-linha1"><div class="ac-nome">' + c.nome + '</div><span class="ger-st">● Ativa</span></div>'
+            + '<div class="ac-linha1"><div class="ac-nome">' + (vendeOutra(c) ? c.nomeRomance : c.nome) + '</div><span class="ger-st">● Ativa</span></div>'
+            + (vendeOutra(c) ? '<div class="ac-vende">Pessoa que irá vender: <b>' + String(c.nome).replace(/[<>&"]/g, '') + '</b></div>' : '')
             + (cidadeCard ? '<div class="ac-cidade"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' + (emBusca && c.regiao ? '<b style="color:var(--ink-2);">' + c.regiao + '</b> · ' : '') + cidadeCard + '</div>' : (emBusca && c.regiao ? '<div class="ac-cidade"><b style="color:var(--ink-2);">' + c.regiao + '</b></div>' : ''))
             + '<div class="ac-end">' + ultTxt.charAt(0).toUpperCase() + ultTxt.slice(1) + '</div>'
             + (visita ? '<div class="ger-visita">' + visita + '</div>' : '')
@@ -13575,6 +13600,8 @@ function reativarConsultora(id) {
   if (c) { c.status = 'ativa'; save(); renderGerenciar(); }
 }
 
+// true quando quem vende é outra pessoa (o nome do cadastro na Romance é diferente do nome de quem vende)
+function vendeOutra(c) { const a = String(c.nomeRomance || '').trim().toUpperCase(), b = String(c.nome || '').trim().toUpperCase(); return !!a && !!b && a !== b; }
 function abrirTrocarSetor(id) {
   const c = DB.consultoras.find(x => x.id === id); if (!c) return;
   document.getElementById('trocSetorNome').textContent = c.nome + ' · hoje em ' + (c.regiao || 'sem setor');
@@ -13655,6 +13682,67 @@ function setStatusFormConsultora(status) {
 /* ════════════════════════════════════════════
    FECHAMENTO DA SEMANA
 ════════════════════════════════════════════ */
+/* ── Tela "Semana Concluída!": confete, números contando, som e vibração (só visual/sonoro) ── */
+function fechEnviarRelatorio() {
+  const sem = getSemanaAtiva(); if (!sem) return;
+  const ant = gerenciarRegiao; gerenciarRegiao = sem.regiao;
+  Promise.resolve(gerarPDFFechamentoRegiao()).finally(() => { gerenciarRegiao = ant; });
+}
+function tocarSomFinalizado() {
+  try {
+    const A = window.AudioContext || window.webkitAudioContext; const ctx = new A();
+    const nota = (f, t, d, tipo, v) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = tipo || 'triangle'; o.frequency.value = f;
+      o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(0.0001, ctx.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(v || 0.22, ctx.currentTime + t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + d);
+      o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + d + 0.03);
+    };
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => nota(f, i * 0.11, 0.28));           // subida (dó-mi-sol-dó)
+    [1046.5, 1318.5, 1568].forEach(f => nota(f, 0.5, 0.9, 'sine', 0.16));                    // acorde final brilhante
+    [2093, 2637, 3136].forEach((f, i) => nota(f, 0.62 + i * 0.09, 0.35, 'sine', 0.05));      // brilho
+  } catch (e) {}
+}
+function fechConfete() {
+  const old = document.getElementById('fechConfete'); if (old) old.remove();
+  const cv = document.createElement('canvas'); cv.id = 'fechConfete';
+  cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:99999;';
+  const W = cv.width = innerWidth * (devicePixelRatio || 1), H = cv.height = innerHeight * (devicePixelRatio || 1);
+  document.body.appendChild(cv);
+  const ctx = cv.getContext('2d'), k = (devicePixelRatio || 1);
+  const cores = ['#906538', '#C9A15B', '#F4EAD2', '#3C8055', '#E2B85C', '#171717', '#B98A55'];
+  const ps = [];
+  const rajada = (x, y, ang, n) => { for (let i = 0; i < n; i++) { const a = ang + (Math.random() - .5) * 1.1, v = (9 + Math.random() * 11) * k; ps.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: (4 + Math.random() * 5) * k, rot: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cores[(Math.random() * cores.length) | 0], f: Math.random() < .5 }); } };
+  rajada(0, H * .62, -1.0, 70); rajada(W, H * .62, -Math.PI + 1.0, 70);
+  setTimeout(() => { rajada(W * .5, H * .35, -Math.PI / 2, 80); }, 450);
+  setTimeout(() => { rajada(W * .15, H * .5, -1.2, 45); rajada(W * .85, H * .5, -Math.PI + 1.2, 45); }, 900);
+  const ini = performance.now();
+  (function quadro(t) {
+    ctx.clearRect(0, 0, W, H);
+    ps.forEach(p => { p.vy += .32 * k; p.vx *= .992; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.c;
+      if (p.f) ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); else { ctx.beginPath(); ctx.arc(0, 0, p.r / 2.4, 0, 7); ctx.fill(); }
+      ctx.restore(); });
+    if (t - ini < 4200) requestAnimationFrame(quadro); else cv.remove();
+  })(ini);
+}
+function fechContar(id, ate, fmt, dur, atraso) {
+  const el = document.getElementById(id); if (!el) return;
+  el.textContent = fmt(0);
+  setTimeout(() => {
+    const ini = performance.now();
+    (function q(t) { const x = Math.min(1, (t - ini) / dur), e = 1 - Math.pow(1 - x, 3); el.textContent = fmt(ate * e); if (x < 1) requestAnimationFrame(q); else el.textContent = fmt(ate); })(ini);
+  }, atraso);
+}
+function fechEfeitos(vendido, recebido, pct, totalDeb) {
+  const box = document.querySelector('#modalFechamento .fch-box'); if (box) { box.classList.remove('fch-anim'); void box.offsetWidth; box.classList.add('fch-anim'); }
+  fechContar('fechVendido', vendido, brl, 1300, 350); fechContar('fechRecebido', recebido, brl, 1300, 450);
+  fechContar('fechMeta', pct, v => Math.round(v) + '%', 1200, 550); fechContar('fechDebito', totalDeb, brl, 1300, 650);
+  tocarSomFinalizado(); fechConfete();
+  try { if (navigator.vibrate) navigator.vibrate([60, 40, 60, 40, 140]); } catch (e) {}
+}
+
 function mostrarFechamentoSemana() {
   const sem = getSemanaAtiva();
   if (!sem) return;
@@ -13674,7 +13762,7 @@ function mostrarFechamentoSemana() {
 
   // Seção de débitos
   const secDebito = document.getElementById('fechDebitoSection');
-  if (comDebito.length > 0) {
+  if (false && comDebito.length > 0) {   // (a lista de pagamento de débito não aparece mais nesta tela)
     secDebito.style.display = '';
     document.getElementById('fechDebitoLista').innerHTML = comDebito.map(c => `
       <div style="padding:10px 0;border-bottom:1px solid rgba(184,110,0,.1);">
@@ -13702,6 +13790,7 @@ function mostrarFechamentoSemana() {
   }
 
   document.getElementById('modalFechamento').classList.add('open');
+  fechEfeitos(vendido, recebido, pct, totalDeb);
 }
 
 function selecionarFormaDebito(consId, forma) {
@@ -15092,15 +15181,15 @@ if (!ACTIVE_PROFILE) {
      MODAL: FECHAMENTO DA SEMANA
 ══════════════════════════════════════════ -->
 <div class="modal-overlay" id="modalFechamento">
-  <div class="modal-box">
-    <div style="text-align:center;margin-bottom:20px;">
-      <div style="font-size:48px;margin-bottom:8px;"></div>
-      <div style="font-size:22px;font-weight:800;color:var(--ink);">Semana Concluída!</div>
+  <div class="modal-box fch-box">
+    <div style="text-align:center;margin-bottom:22px;">
+      <div class="fch-selo"><svg width="64" height="64" viewBox="0 0 64 64" fill="none"><circle class="fch-c" cx="32" cy="32" r="29" stroke="#906538" stroke-width="3.5"/><path class="fch-v" d="M19 33.5l9.5 9.5L46 24" stroke="#906538" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="fch-tit">Semana Concluída!</div>
       <div style="font-size:13px;color:var(--ink-3);font-weight:500;margin-top:4px;" id="fechSemanaLabel">Semana —</div>
     </div>
 
     <!-- Resumo -->
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px;">
+    <div class="fch-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:22px;">
       <div style="background:var(--green-bg);border-radius:14px;padding:12px;text-align:center;">
         <div style="font-size:10px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Vendido</div>
         <div style="font-size:18px;font-weight:800;color:var(--green);" id="fechVendido">R$ 0</div>
@@ -15119,15 +15208,11 @@ if (!ACTIVE_PROFILE) {
       </div>
     </div>
 
-    <!-- Registrar débito recebido -->
-    <div id="fechDebitoSection" style="display:none;background:var(--amber-bg);border-radius:14px;padding:14px;margin-bottom:16px;border:1px solid rgba(184,110,0,.15);">
-      <div style="font-size:13px;font-weight:700;color:var(--amber);margin-bottom:10px;"> Registrar pagamento de débito</div>
-      <div id="fechDebitoLista"></div>
-    </div>
+    <div id="fechDebitoSection" style="display:none;"><div id="fechDebitoLista"></div></div>
 
-    <div style="display:flex;flex-direction:column;gap:8px;">
-      <button class="btn-primary" onclick="finalizarSemana()">✓ Finalizar Semana</button>
-      <button class="btn-ghost" onclick="fecharModal('modalFechamento')">Continuar editando</button>
+    <div class="fch-btns" style="display:flex;flex-direction:column;gap:8px;">
+      <button class="btn-ghost" onclick="fechEnviarRelatorio()">Enviar relatório de fechamento</button>
+      <button class="btn-primary" onclick="finalizarSemana()">✓ Fechar semana</button>
     </div>
   </div>
 </div>
