@@ -1206,6 +1206,18 @@ html[data-tema] #view-gerenciar .ac-card .ger-fin2{padding-bottom:0;}
 .ger-troc-op span{font-size:12px;font-weight:600;color:#777;}
 .ger-troc-op.on{background:#F4EAD2;border-color:#906538;opacity:.7;}
 html:not([data-tema="claro"]) .ger-troc-op{background:var(--t-card2,#222);border-color:rgba(255,255,255,.08);color:var(--ink);}
+
+.fk-pick{margin-bottom:14px;}
+.fk-pick-t{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;color:var(--ink);margin-bottom:8px;}
+.fk-pick-t em{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:700;color:var(--ink-3);}
+.fk-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.fk-chip{font-family:inherit;font-size:12.5px;font-weight:700;padding:7px 11px;border-radius:99px;border:1.5px solid #EAE8E3;background:#F7F6F2;color:#4A4A46;cursor:pointer;text-align:left;}
+.fk-chip.off{opacity:.38;}
+.fk-chip.on.mais{background:#E2EFE5;border-color:#23834D;color:#1B6B3E;}
+.fk-chip.on.nao{background:#F7E9E7;border-color:#B85A55;color:#8E3B36;}
+html:not([data-tema="claro"]) .fk-chip{background:var(--t-card2,#262626);border-color:rgba(255,255,255,.1);color:var(--ink);}
+html:not([data-tema="claro"]) .fk-chip.on.mais{background:rgba(62,207,142,.18);border-color:#3ECF8E;color:#3ECF8E;}
+html:not([data-tema="claro"]) .fk-chip.on.nao{background:rgba(255,153,153,.15);border-color:#FF9999;color:#FF9999;}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -3717,9 +3729,15 @@ html:not([data-tema="claro"]) .ger-troc-op{background:var(--t-card2,#222);border
     <div class="cm-sec">
       <div class="cm-sec-t">Ficha do kit</div>
       <div class="fk-hint">Esses dados saem preenchidos na ficha em PDF da consultora.</div>
-      <div class="fk-duo">
-        <label class="field fk-f"><span><i class="fk-dot fk-ok"></i>Vende mais</span><textarea id="cFichaMais" rows="3" placeholder="Um item por linha"></textarea></label>
-        <label class="field fk-f"><span><i class="fk-dot fk-no"></i>Não colocar</span><textarea id="cFichaNao" rows="3" placeholder="Ou vende pouco · um item por linha"></textarea></label>
+      <div class="fk-pick">
+        <div class="fk-pick-t"><i class="fk-dot fk-ok"></i>Vende mais <em id="fkCntMais">0/6</em></div>
+        <div class="fk-chips" id="fkChipsMais"></div>
+        <textarea id="cFichaMais" hidden></textarea>
+      </div>
+      <div class="fk-pick">
+        <div class="fk-pick-t"><i class="fk-dot fk-no"></i>Não colocar / vende pouco <em id="fkCntNao">0/6</em></div>
+        <div class="fk-chips" id="fkChipsNao"></div>
+        <textarea id="cFichaNao" hidden></textarea>
       </div>
       <div class="field" style="margin-bottom:14px;"><span>Tamanhos mais vendidos</span>
         <div class="fk-tams">
@@ -10832,11 +10850,37 @@ function consLerEndereco() {
   return { cep: v('cCep'), rua: toUp(rua), numero: toUp(numero), complemento: toUp(v('cComplemento')), endereco: toUp([rua, numero].filter(Boolean).join(', ')),
            bairro: toUp(v('cBairro')), cidade: toUp(v('cCidade')), uf: v('cUf').toUpperCase() };
 }
+// Seleção dos itens "Vende mais" / "Não colocar" (guarda o mesmo texto de antes: um item por linha, então o PDF não muda)
+const FK_ITENS = ['Tanga fio normal','Tanga bem fio','Tanga normal','Tanga senhora','Cuecas boxer Microfibra – Adulto','Cuecas boxer Sem Costura – Adulto','Cuecas boxer – Infantil','Calcinha – Infantil','Sutiã sem bojo','Calça jogging','Camisetas – Masculina','Bermuda – masculina','Moletom – Masculina','Legs – pretas / cinza / neutras','Legs – coloridas azul / rosa e outros','Leg térmica','Pijama curto','Pijama Comprido','Blusa manga curta','Blusa manga longa','Conjunto térmico','Bermudas e Shorts','Vestidos','Cropped ou Top','Conjuntos de lingerie','Sutiãs variados','Sutiãs reforçados','Roupas Infantil – feminino e masculino','Camisolas / Camisola longa','Meias – feminina','Meias – masculinas'];
+function _fkLer(id) { return String(document.getElementById(id).value || '').split(/\r?\n/).map(t => t.trim()).filter(Boolean); }
+function fkRender() {
+  const mais = _fkLer('cFichaMais'), nao = _fkLer('cFichaNao');
+  const todos = [...FK_ITENS, ...[...mais, ...nao].filter(x => !FK_ITENS.includes(x))];   // itens digitados antes (fora da lista) continuam aparecendo
+  window._fkTodos = todos;
+  const chips = (sel, outro, tipo) => todos.map((t, i) => '<button type="button" class="fk-chip' + (sel.includes(t) ? ' on ' + tipo : '') + (outro.includes(t) ? ' off' : '') + '" onclick="fkToggle(\'' + tipo + '\',' + i + ')">' + t.replace(/[<>&"]/g, '') + '</button>').join('');
+  document.getElementById('fkChipsMais').innerHTML = chips(mais, nao, 'mais');
+  document.getElementById('fkChipsNao').innerHTML = chips(nao, mais, 'nao');
+  document.getElementById('fkCntMais').textContent = mais.length + '/6';
+  document.getElementById('fkCntNao').textContent = nao.length + '/6';
+}
+function fkToggle(tipo, i) {
+  const t = (window._fkTodos || [])[i]; if (!t) return;
+  const idA = tipo === 'mais' ? 'cFichaMais' : 'cFichaNao', idB = tipo === 'mais' ? 'cFichaNao' : 'cFichaMais';
+  let a = _fkLer(idA), b = _fkLer(idB);
+  if (a.includes(t)) a = a.filter(x => x !== t);
+  else {
+    if (a.length >= 6) { alert('A ficha em PDF tem espaço para 6 itens nessa lista. Tire um para marcar outro.'); return; }
+    a.push(t); b = b.filter(x => x !== t);      // o mesmo item não fica nas duas listas
+  }
+  document.getElementById(idA).value = a.join('\n'); document.getElementById(idB).value = b.join('\n');
+  fkRender();
+}
 function consResetForm() {
   ['cNome','cTel','cCpf','cAniv','cCep','cRua','cNumero','cComplemento','cBairro','cCidade','cUf','cRotaObs','cNomeRomance','cCodigoLib','cDebFavorita','cFichaMais','cFichaNao','cFichaObs'].forEach(id => {
     const el = document.getElementById(id); if (el) el.value = '';
   });
   document.querySelectorAll('input[name="cFichaTam"]').forEach(x => { x.checked = false; });
+  fkRender();
   document.getElementById('cDia').value = '';
   document.getElementById('cHorario').value = '';
   window._consChip = { como: '', cpf: '' }; consRenderChips();
@@ -13583,6 +13627,7 @@ function editarConsultora(id) {
   set('cRotaObs', c.rotaObs);
   set('cFichaMais', c.fichaMais); set('cFichaNao', c.fichaNao); set('cFichaObs', c.fichaObs);
   document.querySelectorAll('input[name="cFichaTam"]').forEach(x => { x.checked = (c.fichaTamanhos || []).includes(x.value); });
+  fkRender();
   set('cNomeRomance', c.nomeRomance || c.nome); set('cCodigoLib', c.codigoLiberacao);
   document.getElementById('cDebFavorita').value = typeof c.debitoFavorita === 'number' ? 'R$ ' + c.debitoFavorita.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
   window._consChip = { como: c.comoChegou || '', cpf: c.cpfStatus || '' }; consRenderChips();
