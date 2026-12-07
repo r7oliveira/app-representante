@@ -1199,6 +1199,13 @@ html[data-tema] #view-gerenciar .ac-card .ger-fin2{margin-bottom:2px;}
 html[data-tema] #view-gerenciar .ac-card .ac-top{row-gap:0!important;}
 html[data-tema] #view-gerenciar .ac-card .ger-visita{margin-top:6px;}
 html[data-tema] #view-gerenciar .ac-card .ger-fin2{padding-bottom:0;}
+
+.ger-trocar{font-size:11px;font-weight:800;background:#F4EFE6;border:1px solid #D9CDB8;border-radius:99px;padding:6px 10px;cursor:pointer;color:#6B4C2B;white-space:nowrap;font-family:inherit;}
+.ger-troc-op{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 14px;border-radius:16px;border:1px solid #EAE8E3;background:#fff;color:var(--ink,#171717);cursor:pointer;font-family:inherit;}
+.ger-troc-op b{font-size:15px;font-weight:800;}
+.ger-troc-op span{font-size:12px;font-weight:600;color:#777;}
+.ger-troc-op.on{background:#F4EAD2;border-color:#906538;opacity:.7;}
+html:not([data-tema="claro"]) .ger-troc-op{background:var(--t-card2,#222);border-color:rgba(255,255,255,.08);color:var(--ink);}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -12631,6 +12638,7 @@ function renderGerenciar() {
           </div>
           <div style="display:flex;gap:10px;align-items:center;flex-shrink:0;">
             <button onclick="editarConsultora('${c.id}')" style="font-size:15px;background:none;border:none;cursor:pointer;color:var(--rose-deep);">✎</button>
+            <button type="button" class="ger-trocar" onclick="abrirTrocarSetor('${c.id}')">⇄ Trocar setor</button>
             <button onclick="document.getElementById('buscaConsultorasGlobal').value='';trocarRegiaoGerenciar('${c.regiao}')" style="font-size:11px;font-weight:700;background:none;border:none;cursor:pointer;color:var(--rose-deep);white-space:nowrap;">Ir ao setor →</button>
           </div>
         </div>`).join('') + '</div>';
@@ -13527,6 +13535,26 @@ function inativarConsultora(id) {
 function reativarConsultora(id) {
   const c = DB.consultoras.find(x => x.id === id);
   if (c) { c.status = 'ativa'; save(); renderGerenciar(); }
+}
+
+function abrirTrocarSetor(id) {
+  const c = DB.consultoras.find(x => x.id === id); if (!c) return;
+  document.getElementById('trocSetorNome').textContent = c.nome + ' · hoje em ' + (c.regiao || 'sem setor');
+  document.getElementById('trocSetorOpcoes').innerHTML = regioesAtuais().map(r => {
+    const inf = infoSemanaSetor(r);
+    const sub = inf ? 'Semana ' + inf.numero + ' · ' + fmtDM(inf.segunda) + ' a ' + fmtDM(inf.domingo) + (inf.atual ? ' · atual' : '') : 'Sem visitas ainda';
+    const atual = r === c.regiao;
+    return '<button type="button" class="ger-troc-op' + (atual ? ' on' : '') + '" ' + (atual ? 'disabled' : 'onclick="trocarSetorConsultora(\'' + id + '\',\'' + r.replace(/'/g, "\\'") + '\')"') + '><b>' + r + '</b><span>' + sub + '</span></button>';
+  }).join('');
+  document.getElementById('modalTrocarSetor').classList.add('open');
+}
+function trocarSetorConsultora(id, regiao) {
+  const c = DB.consultoras.find(x => x.id === id); if (!c) return;
+  c.regiao = regiao;
+  save();
+  fecharModal('modalTrocarSetor');
+  renderGerenciar();
+  mostrarMensagemSucesso('✓ ' + c.nome + ' agora está em ' + regiao);
 }
 
 function editarConsultora(id) {
@@ -14777,6 +14805,15 @@ if (!ACTIVE_PROFILE) {
     <div class="modal-title" style="margin-bottom:2px;">Gerar PDF do dia</div>
     <div id="pdfDiaNome" style="font-size:13px;color:var(--ink-3);font-weight:600;margin-bottom:16px;"></div>
     <div id="pdfDiaOpcoes" style="display:flex;flex-direction:column;gap:10px;"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalTrocarSetor" onclick="if(event.target===this)fecharModal('modalTrocarSetor')">
+  <div class="modal-box">
+    <button class="modal-close" onclick="fecharModal('modalTrocarSetor')">✕</button>
+    <div class="modal-title" style="margin-bottom:2px;">Trocar de setor</div>
+    <div id="trocSetorNome" style="font-size:13px;color:var(--ink-3);font-weight:600;margin-bottom:16px;"></div>
+    <div id="trocSetorOpcoes" style="display:flex;flex-direction:column;gap:10px;"></div>
   </div>
 </div>
 
