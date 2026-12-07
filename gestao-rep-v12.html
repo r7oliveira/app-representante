@@ -1033,7 +1033,7 @@ html[data-tema="claro"] #view-gerenciar .at-dia-menu{background:#FFFFFF;border-c
 html[data-tema] #view-gerenciar .at-dia-wrap{position:relative;margin:0 0 14px;}
 html[data-tema] #view-gerenciar .at-tit2{margin-top:16px;}
 
-html[data-tema] .ac-ficha{padding:0 14px 14px;}
+html[data-tema] .ac-ficha{padding:0 14px 14px;display:flex;flex-direction:column;gap:8px;}
 html[data-tema] .ac-ficha .ger-btn{width:100%;justify-content:center;height:42px;font-size:14px;}
 
 /* ===== CONSULTORAS · mesmo acabamento da tela de Atendimentos (modo claro) ===== */
@@ -12663,38 +12663,15 @@ function renderGerenciar() {
     const frd = document.getElementById('gerDiasRow'); if (frd) frd.style.display = 'none'; const frt = document.getElementById('gerDiasTitulo'); if (frt) frt.style.display = 'none';
     const acoesTopoEl = document.getElementById('gerAcoesTopo');
     if (acoesTopoEl) acoesTopoEl.style.display = 'none';
-    const resultados = DB.consultoras
-      .filter(c => c.status !== 'inativa' && (c.nome || '').toLowerCase().includes(termoGer))
-      .sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
-    document.getElementById('gerListaTitulo').textContent = resultados.length + ' resultado' + (resultados.length !== 1 ? 's' : '') + ' para "' + buscaGerEl.value.trim() + '"';
-    const listaAtBusca = document.getElementById('gerListaAtivas');
-    if (!resultados.length) {
-      listaAtBusca.innerHTML = '<div style="text-align:center;padding:16px;color:var(--ink-3);font-size:13px;">Nenhuma consultora encontrada em nenhum setor.</div>';
-    } else {
-      listaAtBusca.innerHTML = '<div class="card" style="margin-bottom:12px;">' + resultados.map(c => `
-        <div class="card-row" style="padding:14px 16px;">
-          <div style="flex:1;min-width:0;">
-            <div style="font-size:15px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.nome}</div>
-            <div style="font-size:12px;color:var(--ink-3);margin-top:3px;">
-              <span style="color:var(--rose-deep);font-weight:700;">${c.regiao || 'Sem setor'}</span>
-              ${c.cidade ? ' · ' + c.cidade : ''}${c.horarioMelhor ? ' · ' + c.horarioMelhor : ''}
-            </div>
-          </div>
-          <div style="display:flex;gap:10px;align-items:center;flex-shrink:0;">
-            <button onclick="editarConsultora('${c.id}')" style="font-size:15px;background:none;border:none;cursor:pointer;color:var(--rose-deep);">✎</button>
-            <button type="button" class="ger-trocar" onclick="abrirTrocarSetor('${c.id}')">⇄ Trocar setor</button>
-            <button onclick="document.getElementById('buscaConsultorasGlobal').value='';trocarRegiaoGerenciar('${c.regiao}')" style="font-size:11px;font-weight:700;background:none;border:none;cursor:pointer;color:var(--rose-deep);white-space:nowrap;">Ir ao setor →</button>
-          </div>
-        </div>`).join('') + '</div>';
-    }
-    return;
-  }
+  } else {
   document.getElementById('gerSecaoRegioes').style.display = '';
   const fr2 = document.getElementById('gerFiltrosRow'); if (fr2) fr2.style.display = 'flex';
   const acoesTopoEl2 = document.getElementById('gerAcoesTopo');
   if (acoesTopoEl2) acoesTopoEl2.style.display = 'flex';
   document.getElementById('gerListaTitulo').textContent = 'Consultoras ativas';   // (ajustado mais abaixo pelo dia marcado)
   { const h0 = document.getElementById('gerListaHoje'); if (h0) h0.style.display = 'none'; const sb0 = document.getElementById('gerListaSub'); if (sb0) sb0.textContent = ''; }
+  }
+  const emBusca = !!termoGer;
 
   const ORDEM_DIAS = ['Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
   const ordemDia = (c) => {
@@ -12706,7 +12683,8 @@ function renderGerenciar() {
     const [h, m] = c.horarioMelhor.split(':').map(Number);
     return (h || 0) * 60 + (m || 0);
   };
-  const ativas = DB.consultoras.filter(c => c.regiao === regiao && c.status !== 'inativa')
+  const ativas = emBusca ? DB.consultoras.filter(c => c.status !== 'inativa' && (c.nome || '').toLowerCase().includes(termoGer)).sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR'))
+    : DB.consultoras.filter(c => c.regiao === regiao && c.status !== 'inativa')
     .sort((a, b) => ordemDia(a) - ordemDia(b)
       || minutosHorario(a) - minutosHorario(b)
       || (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
@@ -12752,6 +12730,7 @@ function renderGerenciar() {
 
   // Subtítulo do cabeçalho: quando é a próxima visita do setor
   const infoSetor = infoSemanaSetor(regiao);
+  const infoSetorLista = infoSetor;
 
   const scoreAtualDe = (c) => {
     // Olha a semana mais recente (de qualquer região) onde essa consultora foi
@@ -12762,14 +12741,14 @@ function renderGerenciar() {
 
   // Dias de atendimento salvos nas consultoras deste setor (igual aos botões de dia dos Atendimentos)
   const diasGer = [...DIAS_ORDEM_ROTA, 'Sem dia definido'].map(d => ({ dia: d, qtd: ativas.filter(c => (c.diaMelhor || 'Sem dia definido') === d).length })).filter(x => x.qtd > 0);
-  let diaGer = window._gerDia;                                   // undefined/'' = "Todos os dias" (padrão) · senão o dia escolhido no menu
+  let diaGer = emBusca ? '' : window._gerDia;                                   // undefined/'' = "Todos os dias" (padrão) · senão o dia escolhido no menu
   if (diaGer === undefined) diaGer = '';
   if (diaGer && !DIAS_ORDEM_ROTA.includes(diaGer) && !diasGer.some(x => x.dia === diaGer)) diaGer = '';
-  window._gerDia = diaGer;
+  if (!emBusca) window._gerDia = diaGer;
   const rowDiasGer = document.getElementById('gerDiasRow');
   const tituloDiaGer = document.getElementById('gerDiasTitulo');
   if (rowDiasGer) {
-    if (ativas.length > 0) {
+    if (ativas.length > 0 && !emBusca) {
       const hojeNome2 = nomeDiaHoje();
       const qtdDe = d => (diasGer.find(x => x.dia === d) || { qtd: 0 }).qtd;
       const itensG = [{ r: 'Todos os dias', q: ativas.length, a: diaGer === '', d: '', h: false }].concat(
@@ -12790,10 +12769,10 @@ function renderGerenciar() {
   {   // título da lista: o dia que vai ser atendido (com a data) — ou "Todos os dias"
     const idxT = DIAS_ORDEM_ROTA.indexOf(diaGer);
     const dtT = (infoSetor && idxT >= 0) ? new Date(infoSetor.segunda.getTime() + idxT * 86400000) : null;
-    document.getElementById('gerListaTitulo').textContent = diaGer || 'Todos os dias';
-    document.getElementById('gerListaSub').textContent = dtT ? dtT.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }) : '';
+    document.getElementById('gerListaTitulo').textContent = emBusca ? (ativas.length + ' resultado' + (ativas.length !== 1 ? 's' : '') + ' para "' + buscaGerEl.value.trim() + '"') : (diaGer || 'Todos os dias');
+    document.getElementById('gerListaSub').textContent = (!emBusca && dtT) ? dtT.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }) : '';
     const hojeEl = document.getElementById('gerListaHoje');
-    if (hojeEl) hojeEl.style.display = (diaGer && infoSetor && infoSetor.atual && diaGer === nomeDiaHoje()) ? '' : 'none';
+    if (hojeEl) hojeEl.style.display = (!emBusca && diaGer && infoSetor && infoSetor.atual && diaGer === nomeDiaHoje()) ? '' : 'none';
   }
 
   // Filtros (chips) — contam só as ativas do dia marcado neste setor
@@ -12815,7 +12794,7 @@ function renderGerenciar() {
   // Lista ativas (um cartão por consultora, agrupados por dia)
   const listaAt = document.getElementById('gerListaAtivas');
   if (!ativas.length) {
-    listaAt.innerHTML = '<div style="text-align:center;padding:16px;color:var(--ink-3);font-size:13px;">Nenhuma consultora ativa nesta região.</div>';
+    listaAt.innerHTML = '<div style="text-align:center;padding:16px;color:var(--ink-3);font-size:13px;">' + (emBusca ? 'Nenhuma consultora encontrada em nenhum setor.' : 'Nenhuma consultora ativa nesta região.') + '</div>';
   } else if (!ativasFiltradas.length) {
     listaAt.innerHTML = '<div style="text-align:center;padding:24px;color:var(--ink-3);font-size:13px;">Nenhuma consultora neste filtro.</div>';
   } else {
@@ -12825,6 +12804,7 @@ function renderGerenciar() {
     const icoPin = svgI('<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>', 12);
     const icoFicha = svgI('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/>', 16);
     const icoNav = svgI('<polygon points="3 11 22 2 13 21 11 13 3 11"/>', 14);
+    const icoTroca = svgI('<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>', 16);
     const icoMoedas = svgI('<ellipse cx="9" cy="6" rx="6" ry="2.5"/><path d="M3 6v4c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V6"/><path d="M3 10v4c0 1.4 2.7 2.5 6 2.5"/><path d="M15 11.5c3 .1 6 1 6 2.5v4c0 1.4-2.7 2.5-6 2.5s-6-1.1-6-2.5v-4"/>', 26);
     const icoCarteira = svgI('<path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><path d="M16 14h4"/>', 26);
     const icoBarras = svgI('<rect x="3" y="14" width="4" height="7" rx="1"/><rect x="10" y="9" width="4" height="12" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/>', 20);
@@ -12834,7 +12814,8 @@ function renderGerenciar() {
     listaAt.innerHTML = ativasFiltradas.map((c, i) => {
       const diaDaConsultora = c.diaMelhor || 'Sem dia definido';
       let header = '';
-      if (diaDaConsultora !== diaAtual) {
+      if (emBusca) { header = ''; numDia = i; }
+      else if (diaDaConsultora !== diaAtual) {
         diaAtual = diaDaConsultora; numDia = 0;
         const qtdDia = ativasFiltradas.filter(x => (x.diaMelhor || 'Sem dia definido') === diaDaConsultora).length;
         header = '<div class="dia-head" style="margin-top:' + (i === 0 ? '0' : '18px') + ';"><div><span class="dh-nome">' + diaDaConsultora + '</span>'
@@ -12851,6 +12832,7 @@ function renderGerenciar() {
       const ultTxt = ult ? 'último atendimento: sem. ' + ult.sem.numero + (atras === 0 ? ' (esta semana)' : ' · há ' + atras + (atras === 1 ? ' semana' : ' semanas')) : 'ainda não foi atendida';
       // data prevista da próxima visita = semana do setor + dia de atendimento dela
       let visita = '';
+      const infoSetor = emBusca ? infoSemanaSetor(c.regiao) : infoSetorLista;
       if (infoSetor) {
         const idx = DIAS_ORDEM_ROTA.indexOf(c.diaMelhor);
         const dt = idx >= 0 ? new Date(infoSetor.segunda.getTime() + idx * 86400000) : null;
@@ -12868,7 +12850,7 @@ function renderGerenciar() {
           + '<div class="ac-time" style="width:40px;"><div class="ger-av">' + numDia + '</div></div>'
           + '<div class="ac-main">'
             + '<div class="ac-linha1"><div class="ac-nome">' + c.nome + '</div><span class="ger-st">● Ativa</span></div>'
-            + (cidadeCard ? '<div class="ac-cidade"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' + cidadeCard + '</div>' : '')
+            + (cidadeCard ? '<div class="ac-cidade"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' + (emBusca && c.regiao ? '<b style="color:var(--ink-2);">' + c.regiao + '</b> · ' : '') + cidadeCard + '</div>' : (emBusca && c.regiao ? '<div class="ac-cidade"><b style="color:var(--ink-2);">' + c.regiao + '</b></div>' : ''))
             + '<div class="ac-end">' + ultTxt.charAt(0).toUpperCase() + ultTxt.slice(1) + '</div>'
             + (visita ? '<div class="ger-visita">' + visita + '</div>' : '')
             + '<div class="ger-fin">'
@@ -12889,7 +12871,7 @@ function renderGerenciar() {
           + '<button type="button" class="btn-mini fx" onclick="editarConsultora(\'' + c.id + '\')">Editar</button>'
           + '<button type="button" class="btn-ico" aria-label="Inativar" onclick="inativarConsultora(\'' + c.id + '\')">✕</button>'
         + '</div>'
-        + '<div class="ac-ficha"><button type="button" class="ger-btn" onclick="abrirFichaKit(\'' + c.id + '\')">' + icoFicha + 'Gerar ficha consultora</button></div>'
+        + '<div class="ac-ficha"><button type="button" class="ger-btn" onclick="abrirTrocarSetor(\'' + c.id + '\')">' + icoTroca + 'Trocar setor</button><button type="button" class="ger-btn" onclick="abrirFichaKit(\'' + c.id + '\')">' + icoFicha + 'Gerar ficha consultora</button></div>'
       + '</div>';
     }).join('');
   }
