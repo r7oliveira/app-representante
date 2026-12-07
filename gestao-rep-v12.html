@@ -7660,7 +7660,7 @@ async function gerarFichaConsultora(kitKey) {
   doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(160, 155, 165);
   doc.text('Time Estrelas · ' + (c.regiao || ''), M, 291);
   const nomeArq = 'ficha-' + String(c.nome || 'consultora').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-kit-' + kitKey + '.pdf';
-  doc.save(nomeArq);
+  _entregarPdf(doc, nomeArq);
 }
 function rotuloDiaChip(dt, abrev) { return dt ? 'Dia ' + String(dt.getDate()).padStart(2, '0') + ' · ' + abrev : abrev; }
 function periodoDoHorario(h) {
@@ -12868,6 +12868,18 @@ function renderGerenciar() {
 // PDF com a relação completa das consultoras da região selecionada na tela
 // "Consultoras" — nome, contato, dados de cadastro e o desempenho mais recente dela.
 // Carrega o jsPDF uma vez (compartilhado pelos 3 relatórios da tela Consultoras).
+// Entrega o PDF: abre direto o compartilhar do celular com o ARQUIVO (sem mandar o link "blob:" escrito junto). Se não der, baixa normalmente.
+function _entregarPdf(doc, nome) {
+  try {
+    const file = new File([doc.output('blob')], nome, { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file] }).catch(e => { if (!e || e.name !== 'AbortError') doc.save(nome); });
+      return;
+    }
+  } catch (e) {}
+  doc.save(nome);
+}
+
 async function _garantirJsPDF() {
   if (!window.jspdf) {
     await new Promise((res, rej) => {
@@ -12985,7 +12997,7 @@ async function gerarPDFCarteiraCompleta() {
   });
 
   _rodapePDFConsultoras(doc, W, M, regiao);
-  doc.save('carteira-' + regiao.toLowerCase().replace(/\s+/g, '-') + '.pdf');
+  _entregarPdf(doc, 'carteira-' + regiao.toLowerCase().replace(/\s+/g, '-') + '.pdf');
 }
 
 // ──────────────────────────────────────────────────────────────────────────
@@ -13095,7 +13107,7 @@ async function gerarPDFFinanceiroRegiao() {
   });
 
   _rodapePDFConsultoras(doc, W, M, regiao);
-  doc.save('financeiro-' + regiao.toLowerCase().replace(/\s+/g, '-') + '.pdf');
+  _entregarPdf(doc, 'financeiro-' + regiao.toLowerCase().replace(/\s+/g, '-') + '.pdf');
 }
 
 // ──────────────────────────────────────────────────────────────────────────
@@ -13265,7 +13277,7 @@ async function gerarPDFListaDia(diaLabel) {
 
   _rodapePDFConsultoras(doc, W, M, sem.regiao);
   const dd = dataDia ? String(dataDia.getDate()).padStart(2, '0') + '-' + String(dataDia.getMonth() + 1).padStart(2, '0') : (todosDias ? 'semana-' + sem.numero : 'sem-dia');
-  doc.save('lista-' + (todosDias ? 'todos' : semDia ? 'sem-dia' : rotaSemAcento(diaLabel).toLowerCase().replace(/-feira/, '').replace(/[^a-z]/g, '')) + '-' + dd + '.pdf');
+  _entregarPdf(doc, 'lista-' + (todosDias ? 'todos' : semDia ? 'sem-dia' : rotaSemAcento(diaLabel).toLowerCase().replace(/-feira/, '').replace(/[^a-z]/g, '')) + '-' + dd + '.pdf');
 }
 
 async function gerarPDFDiaAtendimento(diaLabel) {
@@ -13422,7 +13434,7 @@ async function gerarPDFDiaAtendimento(diaLabel) {
 
   _rodapePDFConsultoras(doc, W, M, sem.regiao);
   const dd = dataDia ? String(dataDia.getDate()).padStart(2, '0') + '-' + String(dataDia.getMonth() + 1).padStart(2, '0') : (todosDias ? 'semana-' + sem.numero : 'sem-dia');
-  doc.save('atendimentos-' + (todosDias ? 'todos' : semDia ? 'sem-dia' : rotaSemAcento(diaLabel).toLowerCase().replace(/-feira/, '').replace(/[^a-z]/g, '')) + '-' + dd + '.pdf');
+  _entregarPdf(doc, 'atendimentos-' + (todosDias ? 'todos' : semDia ? 'sem-dia' : rotaSemAcento(diaLabel).toLowerCase().replace(/-feira/, '').replace(/[^a-z]/g, '')) + '-' + dd + '.pdf');
 }
 
 async function gerarPDFFechamentoRegiao() {
@@ -13523,7 +13535,7 @@ async function gerarPDFFechamentoRegiao() {
   }
 
   _rodapePDFConsultoras(doc, W, M, regiao);
-  doc.save('fechamento-' + regiao.toLowerCase().replace(/\s+/g, '-') + '-semana-' + sem.numero + '.pdf');
+  _entregarPdf(doc, 'fechamento-' + regiao.toLowerCase().replace(/\s+/g, '-') + '-semana-' + sem.numero + '.pdf');
 }
 
 function inativarConsultora(id) {
@@ -14562,7 +14574,7 @@ async function gerarPDFConsolidadoAdmin() {
   doc.text('Time Estrelas · Relatório Gerencial · Semana '+numero, M, H-8);
   doc.text('Dados consolidados de '+sincronizados+'/'+totalTablets+' tablets', W-M, H-8, { align:'right' });
 
-  doc.save('relatorio-consolidado-semana-'+numero+'.pdf');
+  _entregarPdf(doc, 'relatorio-consolidado-semana-'+numero+'.pdf');
 }
 
 async function gerarPDF() {
@@ -14760,7 +14772,7 @@ async function gerarPDF() {
     doc.text('Gestão Representante  ·  Semana ' + sem.numero + '  ·  ' + sem.regiao, M, 290);
     doc.text('Página ' + i + ' de ' + pages, W - M, 290, { align: 'right' });
   }
-  doc.save('relatorio-semana-' + sem.numero + '.pdf');
+  _entregarPdf(doc, 'relatorio-semana-' + sem.numero + '.pdf');
 }
 
 /* ════════════════════════════════════════════
