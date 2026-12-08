@@ -1492,6 +1492,27 @@ html[data-tema="claro"] .cons-card.at-card .at-btn.pri,html[data-tema="claro"] .
 html[data-tema="claro"] .cons-card.at-card .at-btn.pri svg{color:#71899A!important;}
 html[data-tema="claro"] .cons-card.at-card .at-btn.sec,html[data-tema="claro"] .cons-card.at-card .at-btn.sec *{color:inherit!important;}
 html[data-tema="claro"] .cons-card.at-card .at-btn.pri{font-weight:700;}
+
+/* ── NAVEGAÇÃO INFERIOR · v2 (fixa no rodapé, safe area, azul fosco) ── */
+html[data-tema][data-tema] body #bottomNav.bottom-nav.bottom-nav{
+  left:0!important;right:0!important;bottom:0!important;margin:0 auto!important;
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px!important;align-items:stretch;
+  min-height:0!important;
+  padding:6px 6px max(8px,calc(env(safe-area-inset-bottom,0px) - 12px))!important;
+}
+html[data-tema][data-tema] body #bottomNav.bottom-nav[style*="display: none"],html[data-tema][data-tema] body #bottomNav.bottom-nav[style*="display:none"]{display:none!important;}
+html[data-tema][data-tema] body #bottomNav.bottom-nav .nav-item{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px!important;
+  min-width:0;width:100%;padding:7px 0 6px!important;border-radius:16px!important;overflow:visible!important;
+  font-size:clamp(7.8px,2.25vw,10px)!important;font-weight:600!important;letter-spacing:-.3px!important;line-height:1.1;white-space:nowrap;
+  box-shadow:none!important;transition:background .2s,color .2s;
+}
+html[data-tema][data-tema] body #bottomNav.bottom-nav .nav-item svg{width:22px!important;height:22px!important;stroke-width:1.7;}
+html[data-tema="claro"][data-tema] body #bottomNav.bottom-nav.bottom-nav{background:#FFFFFF!important;border-top:1px solid #E8EDF0!important;box-shadow:none!important;}
+html[data-tema="claro"][data-tema] body #bottomNav.bottom-nav .nav-item{color:#858783!important;background:transparent!important;}
+html[data-tema="claro"][data-tema] body #bottomNav.bottom-nav .nav-item *{color:inherit!important;}
+html[data-tema="claro"][data-tema] body #bottomNav.bottom-nav .nav-item.active{background:#E8EDF0!important;color:#526B78!important;}
+html[data-tema="claro"][data-tema] body #bottomNav.bottom-nav .nav-item.active svg{stroke:#526B78;}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
