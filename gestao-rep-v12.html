@@ -1513,6 +1513,10 @@ html[data-tema="claro"][data-tema] body #bottomNav.bottom-nav .nav-item{color:#8
 html[data-tema="claro"][data-tema] body #bottomNav.bottom-nav .nav-item *{color:inherit!important;}
 html[data-tema="claro"][data-tema] body #bottomNav.bottom-nav .nav-item.active{background:#E8EDF0!important;color:#526B78!important;}
 html[data-tema="claro"][data-tema] body #bottomNav.bottom-nav .nav-item.active svg{stroke:#526B78;}
+
+.ac-esp{flex:1;padding:11px 8px;border-radius:14px;border:1.5px solid var(--border);background:transparent;color:var(--ink-3);font-size:13px;font-weight:700;font-family:var(--font);transition:.15s;}
+.ac-esp.on{background:#E8EDF0;border-color:#526B78;color:#526B78;}
+.ac-esp.on::before{content:"✓ ";}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -5621,8 +5625,27 @@ function acPreencherDaConsultora() {
   document.getElementById('acDiaSel').value = diaKey;
   document.getElementById('acHorario').value = horario;
   document.getElementById('acObservacoes').value = obs;
+  window._acEsp = { pegarKit: espKitDe(c) }; acEspAplicar();
+  acAtualizaLimpar();
 }
 
+function espKitDe(c) { return !!(c && (c.pegarKit || c.fecharCadastro)); }
+function espKitTxt(c) { return espKitDe(c) ? 'Pegar kit e fechar cadastro' : ''; }
+function acEspAplicar() {
+  [['acPegarKit', 'pegarKit']].forEach(([id, k]) => {
+    const b = document.getElementById(id); if (!b) return;
+    const on = !!(window._acEsp && window._acEsp[k]); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+  });
+}
+function acEspToggle(k) { window._acEsp = window._acEsp || {}; window._acEsp[k] = !window._acEsp[k]; acEspAplicar(); }
+function acAtualizaLimpar() {
+  const b = document.getElementById('acLimparHorario'), h = document.getElementById('acHorario');
+  if (b && h) b.style.display = h.value ? 'inline-flex' : 'none';
+}
+function acLimparHorario() {
+  const h = document.getElementById('acHorario'); if (h) h.value = '';
+  acAtualizaLimpar();
+}
 function abrirAgendarCliente(diaKey, consultoraId) {
   diaKey = diaKey || hojeAgendaKey();
   document.getElementById('acDiaKey').value = diaKey;
@@ -5638,8 +5661,10 @@ function abrirAgendarCliente(diaKey, consultoraId) {
   sel.innerHTML = '<option value="">— Selecione —</option>' + consultoras.map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
   document.getElementById('acHorario').value = '';
   document.getElementById('acObservacoes').value = '';
+  window._acEsp = {}; acEspAplicar();
   if (consultoraId) { sel.value = consultoraId; acPreencherDaConsultora(); }
 
+  acAtualizaLimpar();
   document.getElementById('modalAgendarCliente').classList.add('open');
 }
 
@@ -5706,19 +5731,20 @@ function confirmarAgendarCliente() {
 
   // Horário agendado: marca o passo "Agendar horário" do card (libera o "Fechar atendimento")
   c.horarioEnviado = true; c.horarioAgendado = true;
+  c.pegarKit = !!(window._acEsp && window._acEsp.pegarKit); c.fecharCadastro = false;
 
   // Vincula o horário agendado à consultora, para que a lista "Consultoras da semana"
   // já fique ordenada por horário automaticamente
   const diaInfo2 = DIAS_AGENDA.find(d => d.key === diaKey);
   if (diaInfo2) c.diaMelhor = diaInfo2.label;
-  if (horario) c.horarioMelhor = horario;
+  c.horarioMelhor = horario || '';
 
   // Mantém o cadastro mestre da consultora em dia também (pra já vir preenchido
   // em "Editar Consultora" na próxima vez, sem precisar editar na mão)
   const cMestre = DB.consultoras.find(x => x.id === consultoraId);
   if (cMestre) {
     if (diaInfo2) cMestre.diaMelhor = diaInfo2.label;
-    if (horario) cMestre.horarioMelhor = horario;
+    cMestre.horarioMelhor = horario || '';
   }
 
   DB.agenda = DB.agenda || blankAgenda();
@@ -5762,7 +5788,7 @@ function confirmarAgendarCliente() {
   const viewAtivaEl = document.querySelector('.view.active');
   if (viewAtivaEl && viewAtivaEl.id === 'view-atendimentos-lista' && diaInfo2 && window._filtroDiaAtend !== '*') window._filtroDiaAtend = diaInfo2.label;
   if (typeof renderSemana === 'function') renderSemana();
-  mostrarMensagemSucesso('✓ Horário agendado!');
+  agendadoCelebrar(c.nome, diaInfo2 ? diaInfo2.label : '', horario);
 }
 
 
@@ -13616,7 +13642,7 @@ async function gerarPDFListaDia(diaLabel) {
   const semDia = !todosDias && (!diaLabel || diaLabel === 'Sem dia definido');
   const ordDiaPdf = c => { const i = DIAS_ORDEM_ROTA.indexOf(c.diaMelhor); return i === -1 ? 99 : i; };
   const lista = consultorasVisiveisDe(sem).filter(c => todosDias ? true : semDia ? !c.diaMelhor : c.diaMelhor === diaLabel)
-    .sort((a, b) => (todosDias ? ordDiaPdf(a) - ordDiaPdf(b) : 0) || minutosDoHorario(a.horarioMelhor) - minutosDoHorario(b.horarioMelhor) || (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
+    .sort((a, b) => (espKitDe(a) ? 1 : 0) - (espKitDe(b) ? 1 : 0) || (todosDias && !espKitDe(a) && !espKitDe(b) ? ordDiaPdf(a) - ordDiaPdf(b) : 0) || minutosDoHorario(a.horarioMelhor) - minutosDoHorario(b.horarioMelhor) || (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
   if (!lista.length) { alert('Nenhuma consultora nesse dia.'); return; }
   let jsPDFClass;
   try { jsPDFClass = await _garantirJsPDF(); }
@@ -13653,8 +13679,8 @@ async function gerarPDFListaDia(diaLabel) {
   const RESERVA = 16;                                              // espaço do total no fim
   // "Todos os dias": uma faixa de título por dia (melhor dia salvo), ex.: "Quarta-feira · 03 de dezembro · 5 consultoras"
   const BH = 6.5;
-  const diaDe = c => c.diaMelhor || 'Sem dia definido';
-  const nGrupos = todosDias ? new Set(lista.map(diaDe)).size : 0;
+  const diaDe = c => espKitDe(c) ? 'Pegar kit e fechar cadastro' : (c.diaMelhor || 'Sem dia definido');
+  const nGrupos = todosDias ? new Set(lista.map(diaDe)).size : (lista.some(espKitDe) ? 1 : 0);
   const disponivel = (LIM - RESERVA) - y - nGrupos * BH;
   const rowH = Math.max(4.9, Math.min(10.5, disponivel / lista.length));   // cabem até ~49 consultoras numa folha só
   const fNome = rowH >= 9 ? 11 : rowH >= 7 ? 9.5 : rowH >= 5.6 ? 8 : 7;
@@ -13700,11 +13726,11 @@ async function gerarPDFListaDia(diaLabel) {
   let totPix = 0, totDin = 0;
   let kGrupo = 0;
   lista.forEach((c, i) => {
-    const novoDia = todosDias && (i === 0 || diaDe(c) !== diaDe(lista[i - 1]));
+    const novoDia = todosDias ? (i === 0 || diaDe(c) !== diaDe(lista[i - 1])) : (espKitDe(c) && (i === 0 || !espKitDe(lista[i - 1])));
     if (novoDia) kGrupo = 0;
     if (y + rowH + (novoDia ? BH : 0) > LIM - RESERVA + 0.5) { doc.addPage(); y = cabecalhoColunas(16); }
     if (novoDia) {
-      const dtG = dataDoDiaDaSemana(sem, c.diaMelhor);
+      const dtG = espKitDe(c) ? null : dataDoDiaDaSemana(sem, c.diaMelhor);
       const qG = lista.filter(x => diaDe(x) === diaDe(c)).length;
       doc.setFillColor(...CH); doc.rect(M, y, W - M * 2, BH - 0.8, 'F');
       doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(255, 255, 255);
@@ -13756,7 +13782,7 @@ async function gerarPDFDiaAtendimento(diaLabel) {
   const semDia = !todosDias && (!diaLabel || diaLabel === 'Sem dia definido');
   const ordDiaPdf = c => { const i = DIAS_ORDEM_ROTA.indexOf(c.diaMelhor); return i === -1 ? 99 : i; };
   const lista = consultorasVisiveisDe(sem).filter(c => todosDias ? true : semDia ? !c.diaMelhor : c.diaMelhor === diaLabel)
-    .sort((a, b) => (todosDias ? ordDiaPdf(a) - ordDiaPdf(b) : 0) || minutosDoHorario(a.horarioMelhor) - minutosDoHorario(b.horarioMelhor) || (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
+    .sort((a, b) => (espKitDe(a) ? 1 : 0) - (espKitDe(b) ? 1 : 0) || (todosDias && !espKitDe(a) && !espKitDe(b) ? ordDiaPdf(a) - ordDiaPdf(b) : 0) || minutosDoHorario(a.horarioMelhor) - minutosDoHorario(b.horarioMelhor) || (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
   if (!lista.length) { alert('Nenhuma consultora nesse dia.'); return; }
   let jsPDFClass;
   try { jsPDFClass = await _garantirJsPDF(); }
@@ -13837,7 +13863,11 @@ async function gerarPDFDiaAtendimento(diaLabel) {
     doc.setFillColor(...NEU); doc.roundedRect(W - M - 4 - wSt, y + 3.5, wSt, 5.6, 2.8, 2.8, 'F');
     doc.setFont('helvetica', 'bold'); doc.setTextColor(...stCor); doc.text(stTxt, W - M - 4 - wSt / 2, y + 7.3, { align: 'center' });
     doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(...TX);
-    doc.text(cortar(c.nome, W - M - 4 - wSt - xN - 3), xN, y + 8.3);
+    const tagK = espKitTxt(c).toUpperCase();
+    doc.setFontSize(7.5); const wTag = tagK ? doc.getTextWidth(tagK) + 3 : 0; doc.setFontSize(11);
+    const nomeTx = cortar(c.nome, W - M - 4 - wSt - xN - 3 - wTag);
+    doc.text(nomeTx, xN, y + 8.3);
+    if (tagK) { const xTag = xN + doc.getTextWidth(nomeTx) + 3; doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); doc.setTextColor(...CH); doc.text(tagK, xTag, y + 8.3); doc.setFontSize(11); }
 
     // linha 2: endereço + telefone
     doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(...TX2);
@@ -14106,6 +14136,57 @@ function fechEnviarRelatorio() {
   const sem = getSemanaAtiva(); if (!sem) return;
   const ant = gerenciarRegiao; gerenciarRegiao = sem.regiao;
   Promise.resolve(gerarPDFFechamentoRegiao()).finally(() => { gerenciarRegiao = ant; });
+}
+
+/* ── Aviso de "Horário agendado!": cartão com animação, confete, som e vibração (só visual/sonoro) ── */
+function tocarSomAgendado() {
+  try {
+    const A = window.AudioContext || window.webkitAudioContext; const ctx = new A();
+    const nota = (f, t, d, tipo, v) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = tipo || 'triangle'; o.frequency.value = f;
+      o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(0.0001, ctx.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(v || 0.22, ctx.currentTime + t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + d);
+      o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + d + 0.03);
+    };
+    nota(659.25, 0, 0.16); nota(783.99, 0.12, 0.16); nota(1046.5, 0.24, 0.5, 'sine', 0.2);   // mi-sol-dó
+    [1318.5, 1568].forEach((f, i) => nota(f, 0.4 + i * 0.08, 0.5, 'sine', 0.07));            // brilho
+  } catch (e) {}
+}
+function agendadoCelebrar(nome, dia, horario) {
+  const old = document.getElementById('agCelebra'); if (old) old.remove();
+  if (!document.getElementById('agCelebraCss')) {
+    const st = document.createElement('style'); st.id = 'agCelebraCss';
+    st.textContent = '#agCelebra{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;background:rgba(23,23,23,.42);opacity:0;transition:opacity .25s;padding:24px;}'
+      + '#agCelebra.on{opacity:1;}'
+      + '#agCelebra .ag-box{width:100%;max-width:320px;background:#FBFAF7;border-radius:24px;padding:26px 22px 22px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.28);transform:scale(.8) translateY(14px);transition:transform .45s cubic-bezier(.2,1.4,.4,1);}'
+      + '#agCelebra.on .ag-box{transform:none;}'
+      + '#agCelebra .ag-ic{width:76px;height:76px;margin:0 auto 14px;border-radius:50%;background:#3C8055;display:flex;align-items:center;justify-content:center;position:relative;animation:agPop .6s .1s both cubic-bezier(.2,1.5,.4,1);}'
+      + '#agCelebra .ag-ic::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px solid #3C8055;opacity:0;animation:agOnda 1.1s .3s ease-out 2;}'
+      + '#agCelebra .ag-ic path{stroke-dasharray:30;stroke-dashoffset:30;animation:agTraco .45s .45s forwards ease-out;}'
+      + '#agCelebra .ag-t{font-size:21px;font-weight:800;color:#171717;margin-bottom:4px;}'
+      + '#agCelebra .ag-n{font-size:13px;font-weight:600;color:#6F6B64;line-height:1.3;}'
+      + '#agCelebra .ag-q{display:inline-flex;gap:8px;align-items:center;margin-top:14px;background:#E8EDF0;color:#526B78;font-weight:800;font-size:15px;padding:9px 16px;border-radius:14px;}'
+      + '@keyframes agPop{0%{transform:scale(0)}100%{transform:scale(1)}}'
+      + '@keyframes agTraco{to{stroke-dashoffset:0}}'
+      + '@keyframes agOnda{0%{transform:scale(.8);opacity:.55}100%{transform:scale(1.5);opacity:0}}';
+    document.head.appendChild(st);
+  }
+  const esc = x => String(x == null ? '' : x).replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]));
+  const quando = [dia, horario].filter(Boolean).join(' · ');
+  const d = document.createElement('div'); d.id = 'agCelebra';
+  d.innerHTML = '<div class="ag-box"><div class="ag-ic"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>'
+    + '<div class="ag-t">Horário agendado!</div><div class="ag-n">' + esc(nome) + '</div>'
+    + (quando ? '<div class="ag-q">' + esc(quando) + '</div>' : '') + '</div>';
+  document.body.appendChild(d);
+  requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('on')));
+  const fechar = () => { d.classList.remove('on'); setTimeout(() => d.remove(), 300); };
+  d.addEventListener('click', fechar);
+  setTimeout(fechar, 3200);
+  try { fechConfete(); } catch (e) {}
+  tocarSomAgendado();
+  try { if (navigator.vibrate) navigator.vibrate([40, 60, 40, 60, 120]); } catch (e) {}
 }
 function tocarSomFinalizado() {
   try {
@@ -15565,7 +15646,11 @@ if (!ACTIVE_PROFILE) {
       <span>Dia</span>
       <select id="acDiaSel" onchange="document.getElementById('acDiaKey').value = this.value"></select>
     </label>
-    <label class="field" style="margin-bottom:14px;"><span>Horário</span><div style="border:1.5px solid var(--border);border-radius:var(--r-sm);overflow:hidden;background:white;"><input type="time" id="acHorario" style="width:100%;border:none;padding:11px 14px;font-size:15px;font-family:var(--font);color:var(--ink);background:transparent;outline:none;"></div></label>
+    <label class="field" style="margin-bottom:14px;"><span>Horário</span><div style="border:1.5px solid var(--border);border-radius:var(--r-sm);overflow:hidden;background:white;"><input type="time" id="acHorario" oninput="acAtualizaLimpar()" style="width:100%;border:none;padding:11px 14px;font-size:15px;font-family:var(--font);color:var(--ink);background:transparent;outline:none;"></div><button type="button" id="acLimparHorario" onclick="acLimparHorario()" style="display:none;margin:8px 0 0 auto;align-items:center;gap:6px;background:transparent;border:1px solid #E8EDF0;color:#526B78;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:999px;font-family:var(--font);"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>Remover horário</button></label>
+    <div style="margin-bottom:14px;"><div style="font-size:12px;font-weight:700;color:var(--ink-3);margin-bottom:8px;">Também vai (opcional)</div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" id="acPegarKit" class="ac-esp" onclick="acEspToggle('pegarKit')">Pegar kit consultora e fechar cadastro</button>
+      </div></div>
     <label class="field" style="margin-bottom:20px;"><span>Observações (opcional)</span><textarea id="acObservacoes" placeholder="Ex: vai deixar com a mãe, atender no trabalho..." style="width:100%;min-height:64px;border:1.5px solid var(--border);border-radius:var(--r-sm);padding:11px 14px;font-size:14px;font-family:var(--font);color:var(--ink);resize:vertical;"></textarea></label>
 
     <button class="btn-primary" style="width:100%;" onclick="confirmarAgendarCliente()">Agendar</button>
