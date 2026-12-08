@@ -5650,6 +5650,9 @@ function acLimparHorario() {
   acAtualizaLimpar();
 }
 function abrirAgendarCliente(diaKey, consultoraId) {
+  window._acCompl = null;
+  const _kitBox = document.getElementById('acPegarKit'); if (_kitBox && _kitBox.parentElement && _kitBox.parentElement.parentElement) _kitBox.parentElement.parentElement.style.display = '';
+  const _selC = document.getElementById('acConsultora'); if (_selC) _selC.disabled = false;
   diaKey = diaKey || hojeAgendaKey();
   document.getElementById('acDiaKey').value = diaKey;
   const selDia = document.getElementById('acDiaSel');
@@ -5721,7 +5724,38 @@ function agendarHorarioDaConsultora(consId) {
   abrirAgendarCliente(diaKey, consId);          // abre por cima da tela atual: você continua nos Atendimentos
 }
 
+// Complemento (consultora de outra região): só guarda dia e horário desta semana, para o PDF. Não mexe no cadastro, na região, na Agenda nem nos totais.
+function abrirAgendarComplemento(id) {
+  const sem = getSemanaAtiva(); const m = DB.consultoras.find(x => x.id === id);
+  if (!sem || !m) return;
+  const info = (sem.complementoInfo || {})[id] || {};
+  abrirAgendarCliente(info.diaKey || hojeAgendaKey(), null);
+  window._acCompl = id;
+  const sel = document.getElementById('acConsultora');
+  sel.innerHTML = '<option value="' + id + '">' + m.nome + '</option>'; sel.value = id; sel.disabled = true;
+  document.getElementById('acDiaLabel').textContent = 'Complemento · Semana ' + sem.numero + (m.regiao ? ' · ' + m.regiao : '');
+  document.getElementById('acHorario').value = info.horario || '';
+  document.getElementById('acObservacoes').value = '';
+  const kit = document.getElementById('acPegarKit'); if (kit && kit.parentElement && kit.parentElement.parentElement) kit.parentElement.parentElement.style.display = 'none';
+  acAtualizaLimpar();
+}
+function confirmarAgendarComplemento() {
+  const id = window._acCompl; const sem = getSemanaAtiva(); if (!id || !sem) return;
+  const diaKey = document.getElementById('acDiaSel').value || document.getElementById('acDiaKey').value;
+  const horario = document.getElementById('acHorario').value;
+  const d = DIAS_AGENDA.find(x => x.key === diaKey);
+  sem.complementoInfo = sem.complementoInfo || {};
+  sem.complementoInfo[id] = { diaKey, dia: d ? d.label : '', horario: horario || '' };
+  save();
+  window._acCompl = null;
+  fecharModal('modalAgendarCliente');
+  const m = DB.consultoras.find(x => x.id === id);
+  agendadoCelebrar(m ? m.nome : '', d ? d.label : '', horario);
+  abrirComplementoOutraRegiao();
+}
+
 function confirmarAgendarCliente() {
+  if (window._acCompl) { confirmarAgendarComplemento(); return; }
   const diaKey = document.getElementById('acDiaSel').value || document.getElementById('acDiaKey').value;
   const consultoraId = document.getElementById('acConsultora').value;
   const horario = document.getElementById('acHorario').value;
@@ -9984,10 +10018,12 @@ function abrirModalAdicionarConsultora() {
 /* ── Complemento: consultora de OUTRA região que recebe material extra nesta semana ──
    Fica só em sem.complementos (lista de ids). Não entra em sem.consultoras, então não muda a região dela,
    não conta nos totais e não sai da semana correta; só aparece no fim dos PDFs de horários desta semana. */
-function complementosDe(sem) {
-  const ids = (sem && sem.complementos) || [];
+function complementosDe(sem, diaLabel, todosDias) {
+  const ids = (sem && sem.complementos) || []; const infos = (sem && sem.complementoInfo) || {};
   return ids.map(id => DB.consultoras.find(m => m.id === id)).filter(m => m && m.status !== 'inativa')
-    .map(m => ({ ...m, _compl: true, status: 'pendente', vendido: 0, recebido: 0 }));
+    .map(m => { const i = infos[m.id] || {}; return { ...m, _compl: true, status: 'pendente', vendido: 0, recebido: 0, diaMelhor: i.dia || '', horarioMelhor: i.horario || '' }; })
+    // com dia marcado: só no PDF desse dia (ou no de todos os dias); sem dia: em qualquer PDF da semana
+    .filter(c => !c.diaMelhor || todosDias || c.diaMelhor === diaLabel);
 }
 function abrirComplementoOutraRegiao() {
   const sem = getSemanaAtiva(); if (!sem) return;
@@ -10011,7 +10047,9 @@ function complRender() {
   const naSemana = new Set(sem.consultoras.map(c => c.id));
   const linha = (c, add) => '<div onclick="' + (add ? 'complAdicionar' : 'complRemover') + '(\'' + c.id + '\')" style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface);border-radius:14px;border:1.5px solid ' + (add ? 'var(--border)' : '#526B78') + ';cursor:pointer;">'
     + '<div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(c.nome) + '</div>'
-    + '<div style="font-size:11px;color:var(--ink-3);">' + esc(c.cidade || '') + (c.regiao ? ' · ' + esc(c.regiao) : '') + '</div></div>'
+    + '<div style="font-size:11px;color:var(--ink-3);">' + esc(c.cidade || '') + (c.regiao ? ' · ' + esc(c.regiao) : '') + '</div>'
+    + (add ? '' : '<div style="font-size:12px;font-weight:700;color:#526B78;margin-top:3px;">' + (((sem.complementoInfo || {})[c.id] || {}).dia || 'Sem dia') + (((sem.complementoInfo || {})[c.id] || {}).horario ? ' · ' + sem.complementoInfo[c.id].horario : '') + '</div>') + '</div>'
+    + (add ? '' : '<button type="button" onclick="event.stopPropagation();fecharModal(\'modalRegistro\');abrirAgendarComplemento(\'' + c.id + '\')" style="border:1px solid #E8EDF0;background:#E8EDF0;color:#526B78;font-weight:700;font-size:12px;border-radius:10px;padding:6px 10px;font-family:var(--font);">Dia/hora</button>')
     + '<div style="font-size:' + (add ? 18 : 12) + 'px;font-weight:800;color:' + (add ? 'var(--rose)' : '#526B78') + ';">' + (add ? '+' : '✓ Remover') + '</div></div>';
   const jaAdd = ids.map(id => DB.consultoras.find(m => m.id === id)).filter(Boolean);
   let html = '';
@@ -10030,11 +10068,14 @@ function complAdicionar(id) {
   const sem = getSemanaAtiva(); if (!sem) return;
   sem.complementos = sem.complementos || [];
   if (!sem.complementos.includes(id)) sem.complementos.push(id);
-  save(); complRender();
+  save();
+  fecharModal('modalRegistro');
+  abrirAgendarComplemento(id);      // já pede o dia e o horário
 }
 function complRemover(id) {
   const sem = getSemanaAtiva(); if (!sem) return;
   sem.complementos = (sem.complementos || []).filter(x => x !== id);
+  if (sem.complementoInfo) delete sem.complementoInfo[id];
   save(); complRender();
 }
 
@@ -13705,7 +13746,7 @@ async function gerarPDFListaDia(diaLabel) {
   const semDia = !todosDias && (!diaLabel || diaLabel === 'Sem dia definido');
   const ordDiaPdf = c => { const i = DIAS_ORDEM_ROTA.indexOf(c.diaMelhor); return i === -1 ? 99 : i; };
   const lista = consultorasVisiveisDe(sem).filter(c => todosDias ? true : semDia ? !c.diaMelhor : c.diaMelhor === diaLabel)
-    .concat(complementosDe(sem))
+    .concat(complementosDe(sem, diaLabel, todosDias))
     .sort((a, b) => rankEsp(a) - rankEsp(b) || (todosDias && !rankEsp(a) && !rankEsp(b) ? ordDiaPdf(a) - ordDiaPdf(b) : 0) || minutosDoHorario(a.horarioMelhor) - minutosDoHorario(b.horarioMelhor) || (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
   if (!lista.length) { alert('Nenhuma consultora nesse dia.'); return; }
   let jsPDFClass;
@@ -13846,7 +13887,7 @@ async function gerarPDFDiaAtendimento(diaLabel) {
   const semDia = !todosDias && (!diaLabel || diaLabel === 'Sem dia definido');
   const ordDiaPdf = c => { const i = DIAS_ORDEM_ROTA.indexOf(c.diaMelhor); return i === -1 ? 99 : i; };
   const lista = consultorasVisiveisDe(sem).filter(c => todosDias ? true : semDia ? !c.diaMelhor : c.diaMelhor === diaLabel)
-    .concat(complementosDe(sem))
+    .concat(complementosDe(sem, diaLabel, todosDias))
     .sort((a, b) => rankEsp(a) - rankEsp(b) || (todosDias && !rankEsp(a) && !rankEsp(b) ? ordDiaPdf(a) - ordDiaPdf(b) : 0) || minutosDoHorario(a.horarioMelhor) - minutosDoHorario(b.horarioMelhor) || (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
   if (!lista.length) { alert('Nenhuma consultora nesse dia.'); return; }
   let jsPDFClass;
