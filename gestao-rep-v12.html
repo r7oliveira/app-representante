@@ -5660,10 +5660,7 @@ function abrirOpcoesAgendar(consId) {
   document.getElementById('agOpNome').textContent = c.nome || '';
   document.getElementById('agOpOpcoes').innerHTML =
       opcao('agendarOpcaoAgenda()', icCal, 'var(--rose)', 'var(--rose-light)', 'Marcar dia e horário', 'Deixa o atendimento marcado aqui nos Atendimentos', true)
-    + opcao('agendarOpcaoWhats()', icZap, '#1FA855', '#E3F6EA', 'Enviar mensagem pelo WhatsApp', temTel ? 'Abre a conversa com a consultora, com a mensagem pronta' : 'Essa consultora não tem telefone cadastrado', temTel)
-    + (statusHorarioDe(c) === 'agendado' && c.horarioMelhor
-        ? opcao('agendarOpcaoConfirmar()', icZap, '#1FA855', '#E3F6EA', 'Confirmar horário pelo WhatsApp', temTel ? 'Avisa a consultora do dia e do horário marcados (' + c.horarioMelhor + ')' : 'Essa consultora não tem telefone cadastrado', temTel)
-        : '');
+    + opcao('agendarOpcaoWhats()', icZap, '#1FA855', '#E3F6EA', 'Enviar mensagem pelo WhatsApp', temTel ? 'Abre a conversa com a consultora, com a mensagem pronta' : 'Essa consultora não tem telefone cadastrado', temTel);
   document.getElementById('modalAgendarOpcoes').classList.add('open');
 }
 function agendarOpcaoAgenda() {
