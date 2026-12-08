@@ -1413,6 +1413,67 @@ html[data-tema="claro"] .cx-sec button{color:#252729;}
 html[data-tema="claro"] .cx-sec button svg{color:#71899A;}
 html[data-tema="claro"] .cx-cid{color:#667079;}
 html[data-tema="claro"] .cx-vende b{color:#A17B50;}
+
+/* ═══ Card de atendimento no mesmo padrão do card da consultora (azul petróleo · bege · dourado) — claro ═══ */
+html[data-tema="claro"] .cons-card.at-card{display:flex!important;flex-direction:column;position:relative;background:#FBFAF6!important;border:1px solid #E0DACB!important;border-radius:26px!important;box-shadow:0 2px 10px rgba(36,61,80,.07)!important;padding:15px 14px 14px 18px!important;--tx:#252729;--tx2:#667079;--ch:#A17B50;--neutro:#EDE7D9;opacity:1!important;}
+html[data-tema="claro"] .cons-card.at-card::before{content:"";position:absolute;left:0;top:20px;bottom:20px;width:4px;border-radius:0 4px 4px 0;background:#243D50;opacity:.8;}
+html[data-tema="claro"] .cons-card.at-card.done{opacity:1!important;}
+html[data-tema="claro"] .cons-card.at-card .at-prox-tag{order:0;color:#A17B50;margin:0 0 8px;}
+html[data-tema="claro"] .cons-card.at-card .at-prox-tag::before{background:#A17B50;}
+html[data-tema="claro"] .cons-card.at-card .at-prox-tag.off,html[data-tema="claro"] .cons-card.at-card .at-prox-tag.stand{color:#667079;}
+html[data-tema="claro"] .cons-card.at-card .at-nome{order:1;margin-top:0;font-size:17px;font-weight:800;letter-spacing:-.3px;text-transform:uppercase;color:#252729;line-height:1.2;}
+html[data-tema="claro"] .cons-card.at-card .at-end{order:2;}
+html[data-tema="claro"] .cons-card.at-card .at-via{order:2;padding-left:0;margin-top:4px;font-size:12.5px;font-weight:500;color:#667079;}
+html[data-tema="claro"] .cons-card.at-card .at-melhor-dia{order:3;margin:5px 0 0;font-size:12.5px;color:#667079;}
+html[data-tema="claro"] .cons-card.at-card .at-melhor-dia b{color:#252729;}
+/* faixa petróleo: horário · visita · situação */
+html[data-tema="claro"] .cons-card.at-card .at-top{order:4;background:#243D50;border-radius:16px;padding:10px 14px;margin-top:12px;gap:6px 10px;align-items:center;}
+html[data-tema="claro"] .cons-card.at-card .at-hora{font-size:24px;letter-spacing:-.6px;color:#F6F3EA;font-weight:800;}
+html[data-tema="claro"] .cons-card.at-card .at-visita{background:rgba(220,229,234,.16)!important;color:#DCE5EA!important;font-size:11.5px;font-weight:700;padding:4px 10px;}
+html[data-tema="claro"] .cons-card.at-card .at-status{font-size:11.5px;font-weight:700;padding:5px 11px;}
+html[data-tema="claro"] .cons-card.at-card .at-status.pend{background:#EDE7D9;color:#6B4C2B;}
+html[data-tema="claro"] .cons-card.at-card .at-status.agend{background:#DCE5EA;color:#243D50;}
+html[data-tema="claro"] .cons-card.at-card .at-status.conc,html[data-tema="claro"] .cons-card.at-card .at-status.wpp{background:#DDE6D4;color:#3F5A33;}
+html[data-tema="claro"] .cons-card.at-card .at-status.neut{background:#E6E1D4;color:#55514B;}
+html[data-tema="claro"] .cons-card.at-card .at-sep{order:5;display:none;}
+html[data-tema="claro"] .cons-card.at-card .at-sec{display:none;}
+/* financeiro */
+html[data-tema="claro"] .cons-card.at-card .at-fin{order:6;gap:8px;margin-top:10px;}
+html[data-tema="claro"] .cons-card.at-card .at-perf{order:7;gap:8px;margin-top:8px;}
+html[data-tema="claro"] .cons-card.at-card .at-marca{border-radius:16px;padding:10px 12px;background:#EDE7D9;}
+html[data-tema="claro"] .cons-card.at-card .at-marca-t{color:#252729;font-size:13px;}
+html[data-tema="claro"] .cons-card.at-card .at-marca-s{color:#667079!important;font-size:13.5px;}
+html[data-tema="claro"] .cons-card.at-card .at-marca.ok{background:#DCE5EA;}
+html[data-tema="claro"] .cons-card.at-card .at-marca.ok svg,html[data-tema="claro"] .cons-card.at-card .at-marca.ok .at-marca-s{color:#243D50!important;}
+html[data-tema="claro"] .cons-card.at-card .at-marca.deb{background:#F0DCD6;}
+html[data-tema="claro"] .cons-card.at-card .at-marca.deb svg,html[data-tema="claro"] .cons-card.at-card .at-marca.deb .at-marca-s,html[data-tema="claro"] .cons-card.at-card .at-marca.deb .at-marca-v{color:#A6534D!important;}
+html[data-tema="claro"] .cons-card.at-card .at-marca.sem svg{color:#71899A;}
+html[data-tema="claro"] .cons-card.at-card .at-i{background:#EDE7D9;border-radius:16px;padding:10px 12px;}
+html[data-tema="claro"] .cons-card.at-card .at-i-l{color:#667079;font-size:10.5px;}
+html[data-tema="claro"] .cons-card.at-card .at-i-v{color:#252729;font-size:17px;}
+html[data-tema="claro"] .cons-card.at-card .at-i-r{color:#667079;}
+html[data-tema="claro"] .cons-card.at-card .at-nova{order:8;background:#DCE5EA;color:#243D50;border-radius:16px;}
+html[data-tema="claro"] .cons-card.at-card .at-nova b{color:#243D50;}
+html[data-tema="claro"] .cons-card.at-card .at-tags{order:9;}
+html[data-tema="claro"] .cons-card.at-card .at-tag.am{background:#EDE7D9;color:#8A6338;}
+html[data-tema="claro"] .cons-card.at-card .at-tag.az{background:#DCE5EA;color:#243D50;}
+html[data-tema="claro"] .cons-card.at-card .at-obs{order:10;color:#667079;}
+/* ações */
+html[data-tema="claro"] .cons-card.at-card .at-botoes{order:11;gap:8px;margin-top:12px;}
+html[data-tema="claro"] .cons-card.at-card .at-btn{border-radius:14px;min-height:46px!important;font-size:13.5px;}
+html[data-tema="claro"] .cons-card.at-card .at-btn.pri{background:#243D50!important;color:#fff!important;}
+html[data-tema="claro"] .cons-card.at-card .at-btn.pri *{color:#fff!important;}
+html[data-tema="claro"] .cons-card.at-card .at-btn.sec{background:#DCE5EA!important;color:#243D50!important;}
+html[data-tema="claro"] .cons-card.at-card .at-btn.sec *{color:inherit!important;}
+html[data-tema="claro"] .cons-card.at-card .at-btn.sec.ok{background:#DDE6D4!important;color:#3F5A33!important;}
+html[data-tema="claro"] .cons-card.at-card .at-btn.sec.off{background:#ECE9E1!important;color:#8A8F94!important;}
+html[data-tema="claro"] .cons-card.at-card .at-aux{order:12;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #E6E1D4;}
+html[data-tema="claro"] .cons-card.at-card .at-a{height:44px;border-radius:14px;}
+html[data-tema="claro"] .cons-card.at-card .at-a.gps{background:#252729!important;color:#fff!important;}
+html[data-tema="claro"] .cons-card.at-card .at-a.zap{background:#647653!important;color:#fff!important;}
+html[data-tema="claro"] .cons-card.at-card .at-a.edit{background:#DCE5EA!important;color:#243D50!important;}
+html[data-tema="claro"] .cons-card.at-card .at-a.edit *{color:#243D50!important;}
+html[data-tema="claro"] .cons-card.at-card .at-x{color:#667079;}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
