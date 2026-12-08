@@ -1305,6 +1305,74 @@ html:not([data-tema="claro"]) .cx-edit{background:#3A332A;color:#F0E6D5;}
 /* Cards de consultora: fundo champagne fosco sobre página cinza quente (claro) */
 html[data-tema="claro"] #view-gerenciar{background:#F3F1EC!important;}
 html[data-tema="claro"] .cx-card{--cx-bg:#F8F4EC;--cx-bd:#DCD2C2;--cx-sep:#E6DECF;background:#F8F4EC!important;border:1px solid #DCD2C2!important;box-shadow:0 2px 10px rgba(80,62,40,.07)!important;}
+
+/* ═══ Evolução visual do card (marfim, detalhe lateral, faixa compacta) ═══ */
+.cx-card{position:relative;padding:15px 14px 2px 18px!important;}
+.cx-card::before{content:"";position:absolute;left:0;top:20px;bottom:20px;width:4px;border-radius:0 4px 4px 0;background:#94683C;opacity:.85;}
+html[data-tema="claro"] #view-gerenciar{background:#F4EFE6!important;}
+html[data-tema="claro"] .cx-card{--cx-bg:#FBF8F0;--cx-bd:#E2D9C8;--cx-sep:#E9E1D1;--cx-tile:#EFE6D4;--cx-pend:#EFDAD5;background:#FBF8F0!important;border:1px solid #E2D9C8!important;box-shadow:0 2px 10px rgba(80,62,40,.07)!important;}
+/* faixa de atendimento mais baixa */
+.cx-prox{padding:9px 14px!important;margin-top:12px!important;border-radius:16px!important;gap:10px!important;}
+.cx-prox-v{font-size:16.5px!important;margin-top:1px!important;}
+.cx-prox-l{font-size:10px!important;}
+.cx-prox-s{font-size:12px!important;margin-top:1px!important;}
+/* blocos financeiros compactos */
+.cx-fin{gap:8px!important;margin-top:10px!important;}
+.cx-bloco{padding:10px 12px!important;border-radius:16px!important;gap:9px!important;align-items:center!important;}
+.cx-bl{font-size:11.5px!important;line-height:1.15;}
+.cx-bv{font-size:17px!important;margin-top:2px!important;}
+.cx-bs{font-size:11px!important;margin-top:1px!important;}
+.cx-bic svg{width:22px;height:22px;}
+/* desempenho alinhado */
+.cx-desemp{margin-top:10px!important;padding:12px 0 12px!important;align-items:start;}
+.cx-d{align-items:flex-start!important;padding:0 6px 0 4px!important;}
+.cx-d + .cx-d{padding-left:16px!important;}
+.cx-dic{margin-top:1px!important;width:22px;justify-content:center;}
+.cx-dl{font-size:11.5px!important;line-height:1.2;}
+.cx-dv{height:24px;display:flex;align-items:baseline;margin-top:3px!important;}
+.cx-dv b{font-size:19px!important;line-height:24px;}
+.cx-barra{margin-top:4px!important;}
+/* três botões padronizados */
+.cx-acoes{gap:8px!important;margin-top:12px!important;}
+.cx-b{height:44px!important;border-radius:14px!important;font-size:13.5px!important;font-weight:700!important;gap:7px!important;}
+.cx-b svg{width:16px;height:16px;flex-shrink:0;}
+html[data-tema="claro"] .cx-edit{background:#EDE3D0!important;color:#171717!important;}
+/* ações secundárias discretas */
+.cx-sec{margin-top:4px!important;border-top:1px solid var(--cx-sep);}
+.cx-sec button{padding:12px 2px!important;font-size:12px!important;position:relative;}
+.cx-sec button + button::before{content:"";position:absolute;left:0;top:50%;height:16px;margin-top:-8px;border-left:1px solid var(--cx-sep);}
+
+/* Produtos e tamanhos */
+.fp-linha{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--border);border-radius:16px;margin-bottom:14px;background:var(--surface);}
+.fp-ic{width:42px;height:42px;border-radius:13px;background:#F0E6D5;color:#94683C;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.fp-tx{flex:1;min-width:0;}.fp-t{font-size:14.5px;font-weight:800;color:var(--ink);}
+.fp-s{font-size:12px;color:var(--ink-3);font-weight:500;margin-top:2px;line-height:1.3;}
+.fp-btn{background:#171717;color:#fff;border:0;border-radius:12px;padding:10px 16px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;}
+.fp-box{display:flex!important;flex-direction:column;padding:0!important;max-height:92vh;height:92vh;overflow:hidden!important;}
+.fp-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(20px, env(safe-area-inset-top)) 20px 8px;}
+.fp-tit{font-size:20px;font-weight:800;color:var(--ink);}.fp-sub{font-size:13px;color:var(--ink-3);font-weight:600;margin-top:2px;}
+.fp-busca{margin:6px 20px 10px;width:calc(100% - 40px);padding:13px 16px;border-radius:14px;border:1.5px solid var(--border);background:var(--surface);color:var(--ink);font-family:inherit;font-size:15px;}
+.fp-corpo{flex:1;overflow-y:auto;padding:0 20px 12px;-webkit-overflow-scrolling:touch;}
+.fp-cat,.fp-hist{border:1px solid var(--border);border-radius:16px;margin-bottom:10px;overflow:hidden;background:var(--surface);}
+.fp-cat-h{width:100%;display:flex;align-items:center;gap:10px;background:none;border:0;padding:14px 16px;font-family:inherit;font-size:15px;font-weight:800;color:var(--ink);cursor:pointer;text-align:left;}
+.fp-cat-h span{flex:1;}.fp-cat-h em{font-style:normal;font-size:12px;font-weight:700;color:var(--ink-3);}
+.fp-cat-h i{display:flex;color:var(--ink-3);transition:transform .2s;}.fp-cat.aberta .fp-cat-h i{transform:rotate(180deg);}
+.fp-cat-b{padding:2px 16px 12px;}
+.fp-prod{padding:10px 0;border-top:1px solid var(--border);}.fp-prod:first-child{border-top:0;}
+.fp-prod-t{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
+.fp-prod-t b{font-size:13.5px;font-weight:700;color:var(--ink);}
+.fp-prod-t span{display:flex;gap:4px;flex-shrink:0;}
+.fp-prod-t span button{background:none;border:0;font-family:inherit;font-size:11.5px;font-weight:700;color:#94683C;padding:4px 6px;cursor:pointer;}
+.fp-tams{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
+.fp-tam{height:42px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface-2,#F7F6F2);color:var(--ink-2);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;}
+.fp-tam.on{background:#171717;border-color:#171717;color:#fff;}
+html:not([data-tema="claro"]) .fp-tam.on{background:#F0E6D5;border-color:#F0E6D5;color:#171717;}
+.fp-vazio{text-align:center;color:var(--ink-3);padding:30px 0;font-size:14px;}
+.fp-rodape{display:flex;gap:10px;padding:12px 20px max(16px, env(safe-area-inset-bottom));border-top:1px solid var(--border);background:var(--surface);}
+.fp-cancel{flex:1;height:48px;border-radius:14px;border:1.5px solid var(--border);background:none;color:var(--ink);font-family:inherit;font-size:14.5px;font-weight:700;cursor:pointer;}
+.fp-salvar{flex:1.6;height:48px;border-radius:14px;border:0;background:#94683C;color:#fff;font-family:inherit;font-size:14.5px;font-weight:800;cursor:pointer;}
+.fp-h-it{padding:8px 0;border-top:1px solid var(--border);font-size:12px;color:var(--ink-3);line-height:1.45;}.fp-h-it b{display:block;color:var(--ink);font-size:12.5px;}
+@media(min-width:700px){.fp-box{border-radius:20px!important;height:86vh;max-width:560px;}.modal-overlay#modalProdTam{align-items:center;}}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -3825,6 +3893,11 @@ html[data-tema="claro"] .cx-card{--cx-bg:#F8F4EC;--cx-bd:#DCD2C2;--cx-sep:#E6DEC
         <div class="fk-pick-t"><i class="fk-dot fk-no"></i>Não colocar / vende pouco <em id="fkCntNao">0/6</em></div>
         <div class="fk-chips" id="fkChipsNao"></div>
         <textarea id="cFichaNao" hidden></textarea>
+      </div>
+      <div class="fp-linha">
+        <span class="fp-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></span>
+        <div class="fp-tx"><div class="fp-t">Produtos e tamanhos</div><div class="fp-s" id="fpResumo">Padrão do kit</div></div>
+        <button type="button" class="fp-btn" onclick="abrirProdTam()">Editar</button>
       </div>
       <div class="field" style="margin-bottom:14px;"><span>Tamanhos mais vendidos</span>
         <div class="fk-tams">
@@ -7640,7 +7713,8 @@ function abrirFichaKit(id) {
 }
 async function gerarFichaConsultora(kitKey) {
   const c = DB.consultoras.find(x => x.id === window._fichaKitId);
-  const kit = FICHA_KITS[kitKey];
+  const kit0 = FICHA_KITS[kitKey];
+  const kit = (kit0 && c) ? fichaAplicarProdutos(c, kit0) : kit0;   // usa os produtos/tamanhos editados da consultora
   if (!c || !kit) return;
   fecharModal('modalFichaKit');
   let jsPDFClass;
@@ -10962,12 +11036,132 @@ function fkToggle(tipo, i) {
   document.getElementById(idA).value = a.join('\n'); document.getElementById(idB).value = b.join('\n');
   fkRender();
 }
+/* ══ Produtos e tamanhos por consultora (editável) ══
+   Guardado em c.fichaProdutos = { sel: { 'Nome do produto': ['M','G'] }, hist: [{ em, alt: [...] }] }.
+   A ficha em PDF usa isso no lugar das marcações padrão do kit; sem personalização, o PDF sai como sempre. */
+const FP_TAM = ['P', 'M', 'G', 'GG', 'XG'];
+const FP_CATEGORIAS = [
+  { n: 'Tangas', it: ['Tanga fio normal', 'Tanga bem fio', 'Tanga normal', 'Tanga senhora'] },
+  { n: 'Cuecas', it: ['Cuecas boxer Microfibra – Adulto', 'Cuecas boxer Sem Costura – Adulto'] },
+  { n: 'Sutiãs', it: ['Sutiã sem bojo', 'Sutiãs variados', 'Sutiãs reforçados'] },
+  { n: 'Pijamas', it: ['Pijama curto', 'Pijama Comprido', 'Camisolas / Camisola longa'] },
+  { n: 'Blusas', it: ['Blusa manga curta', 'Blusa manga longa', 'Cropped ou Top'] },
+  { n: 'Conjuntos', it: ['Conjunto térmico', 'Conjuntos de lingerie'] },
+  { n: 'Leggings', it: ['Calça jogging', 'Legs – pretas / cinza / neutras', 'Legs – coloridas azul / rosa e outros', 'Leg térmica'] },
+  { n: 'Bermudas e shorts', it: ['Bermudas e Shorts'] },
+  { n: 'Masculino', it: ['Camisetas – Masculina', 'Bermuda – masculina', 'Moletom – Masculina', 'Meias – masculinas'] },
+  { n: 'Infantil', it: ['Cuecas boxer – Infantil', 'Calcinha – Infantil', 'Roupas Infantil – feminino e masculino'] },
+  { n: 'Outros produtos', it: ['Vestidos', 'Meias – feminina'] }
+];
+const FP_CHAVES = [].concat(...FP_CATEGORIAS.map(c => c.it));
+function fpChave(nome) { return String(nome || '').replace(/\s*[–-]\s*\(.*$/, '').trim(); }
+function fpPadrao(chave) {      // seleção "de fábrica": o que o kit médio já marca para esse produto
+  const kit = FICHA_KITS.medio, linhas = kit.esq.concat(kit.dir);
+  const r = linhas.find(x => fpChave(x[0]) === chave);
+  return r ? FP_TAM.filter((t, i) => r[1][i] !== undefined && r[1][i] !== '') : [];
+}
+function fpSelDe(fp, chave) { return (fp && fp.sel && fp.sel[chave]) ? fp.sel[chave] : fpPadrao(chave); }
+function fichaAplicarProdutos(c, kit) {     // devolve o kit com as marcações da consultora (ou o próprio kit, se ela não personalizou)
+  const fp = c && c.fichaProdutos;
+  if (!fp || !fp.sel) return kit;
+  const conv = rows => rows.map(r => {
+    const sel = fp.sel[fpChave(r[0])];
+    if (!sel) return r;
+    const base = r[1], achado = base.find(v => v !== undefined && v !== '');
+    const padrao = achado !== undefined ? achado : (/^Tanga/.test(fpChave(r[0])) ? 'X' : 1);
+    return [r[0], FP_TAM.map((t, i) => sel.includes(t) ? ((base[i] !== undefined && base[i] !== '') ? base[i] : padrao) : '')];
+  });
+  return Object.assign({}, kit, { esq: conv(kit.esq), dir: conv(kit.dir) });
+}
+function fpFmtData(iso) { try { return new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+function fpResumo() {
+  const el = document.getElementById('fpResumo'); if (!el) return;
+  const fp = window._fpDraft;
+  if (!fp || !fp.sel) { el.textContent = 'Padrão do kit · ainda não personalizado'; return; }
+  const n = Object.values(fp.sel).filter(a => a.length).length;
+  const ult = (fp.hist || [])[0];
+  el.textContent = 'Personalizado · ' + n + ' produtos com tamanhos' + (ult ? ' · alterado em ' + fpFmtData(ult.em) : '');
+}
+function abrirProdTam() {
+  const nome = (document.getElementById('cNome').value || document.getElementById('cNomeRomance').value || '').trim();
+  document.getElementById('fpNome').textContent = nome || 'Nova consultora';
+  window._fpTemp = {};
+  FP_CHAVES.forEach(k => { window._fpTemp[k] = fpSelDe(window._fpDraft, k).slice(); });
+  window._fpAbertas = { 'Tangas': true };
+  window._fpBusca = '';
+  document.getElementById('fpBusca').value = '';
+  fpRender();
+  document.getElementById('modalProdTam').classList.add('open');
+}
+function fpCancelar() { fecharModal('modalProdTam'); }
+function fpBuscar(v) { window._fpBusca = String(v || '').trim().toLowerCase(); fpRender(); }
+function fpRender() {
+  const q = window._fpBusca || '', temp = window._fpTemp || {};
+  const semAcento = t => String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const qq = semAcento(q);
+  const chevron = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+  let html = '', achou = false;
+  FP_CATEGORIAS.forEach((cat, ci) => {
+    const itens = cat.it.filter(k => !qq || semAcento(k).includes(qq));
+    if (!itens.length) return;
+    achou = true;
+    const aberta = qq ? true : !!window._fpAbertas[cat.n];
+    const qtdCat = cat.it.filter(k => (temp[k] || []).length).length;
+    html += '<div class="fp-cat' + (aberta ? ' aberta' : '') + '"><button type="button" class="fp-cat-h" onclick="fpCat(' + ci + ')"><span>' + cat.n + '</span><em>' + qtdCat + '/' + cat.it.length + '</em><i>' + chevron + '</i></button>';
+    if (aberta) {
+      html += '<div class="fp-cat-b">' + itens.map(k => {
+        const i = FP_CHAVES.indexOf(k), sel = temp[k] || [];
+        return '<div class="fp-prod"><div class="fp-prod-t"><b>' + k + '</b><span><button type="button" onclick="fpTodos(' + i + ')">Todos</button><button type="button" onclick="fpLimpar(' + i + ')">Limpar</button></span></div>'
+          + '<div class="fp-tams">' + FP_TAM.map(t => '<button type="button" class="fp-tam' + (sel.includes(t) ? ' on' : '') + '" onclick="fpToggle(' + i + ',\'' + t + '\')">' + t + '</button>').join('') + '</div></div>';
+      }).join('') + '</div>';
+    }
+    html += '</div>';
+  });
+  if (!achou) html = '<div class="fp-vazio">Nenhum produto encontrado.</div>';
+  // histórico
+  const hist = (window._fpDraft && window._fpDraft.hist) || [];
+  if (!qq && hist.length) {
+    html += '<div class="fp-hist"><button type="button" class="fp-cat-h" onclick="window._fpHistAberto=!window._fpHistAberto;fpRender()"><span>Histórico de alterações</span><em>' + hist.length + '</em><i>' + chevron + '</i></button>'
+      + (window._fpHistAberto ? '<div class="fp-cat-b">' + hist.slice(0, 20).map(h => '<div class="fp-h-it"><b>' + fpFmtData(h.em) + '</b><span>' + (h.alt || []).map(a => String(a).replace(/[<>&]/g, '')).join(' · ') + '</span></div>').join('') + '</div>' : '') + '</div>';
+  }
+  document.getElementById('fpLista').innerHTML = html;
+}
+function fpCat(ci) { const n = FP_CATEGORIAS[ci].n; window._fpAbertas[n] = !window._fpAbertas[n]; fpRender(); }
+function fpToggle(i, t) {
+  const k = FP_CHAVES[i], a = window._fpTemp[k] || [], x = a.indexOf(t);
+  if (x >= 0) a.splice(x, 1); else a.push(t);
+  window._fpTemp[k] = FP_TAM.filter(z => a.includes(z));
+  fpRender();
+}
+function fpTodos(i) { window._fpTemp[FP_CHAVES[i]] = FP_TAM.slice(); fpRender(); }
+function fpLimpar(i) { window._fpTemp[FP_CHAVES[i]] = []; fpRender(); }
+function fpSalvar() {
+  const antes = window._fpDraft, sel = {}, alt = [];
+  FP_CHAVES.forEach(k => {
+    sel[k] = (window._fpTemp[k] || []).slice();
+    const ant = fpSelDe(antes, k);
+    const mais = sel[k].filter(t => !ant.includes(t)), menos = ant.filter(t => !sel[k].includes(t));
+    if (mais.length || menos.length) alt.push(k + ': ' + mais.map(t => '+' + t).concat(menos.map(t => '−' + t)).join(' '));
+  });
+  if (!alt.length) { fecharModal('modalProdTam'); return; }          // nada mudou
+  const hist = [{ em: new Date().toISOString(), alt }].concat((antes && antes.hist) || []).slice(0, 50);
+  window._fpDraft = { sel, hist };
+  if (window._editConsId) {                                          // consultora já cadastrada: grava na hora
+    const c = DB.consultoras.find(x => x.id === window._editConsId);
+    if (c) { c.fichaProdutos = JSON.parse(JSON.stringify(window._fpDraft)); save(); }
+  }
+  fpResumo();
+  fecharModal('modalProdTam');
+  mostrarMensagemSucesso(window._editConsId ? '✓ Produtos e tamanhos salvos' : '✓ Produtos e tamanhos anotados — salve o cadastro');
+}
+
 function consResetForm() {
   ['cNome','cTel','cCpf','cAniv','cCep','cRua','cNumero','cComplemento','cBairro','cCidade','cUf','cRotaObs','cNomeRomance','cCodigoLib','cDebFavorita','cFichaMais','cFichaNao','cFichaObs'].forEach(id => {
     const el = document.getElementById(id); if (el) el.value = '';
   });
   document.querySelectorAll('input[name="cFichaTam"]').forEach(x => { x.checked = false; });
   fkRender();
+  window._fpDraft = null; fpResumo();
   document.getElementById('cDia').value = '';
   document.getElementById('cHorario').value = '';
   window._consChip = { como: '', cpf: '' }; consRenderChips();
@@ -11304,6 +11498,7 @@ function salvarConsultora() {
     linkLocalizacao: window._consUsar ? window._consLinks[window._consUsar].url : ''     // o link que está valendo
   };
 
+  if (window._fpDraft) campos.fichaProdutos = JSON.parse(JSON.stringify(window._fpDraft));   // produtos e tamanhos da ficha
   // Edição
   if (window._editConsId) {
     const c = DB.consultoras.find(x => x.id === window._editConsId);
@@ -13723,6 +13918,7 @@ function editarConsultora(id) {
   set('cFichaMais', c.fichaMais); set('cFichaNao', c.fichaNao); set('cFichaObs', c.fichaObs);
   document.querySelectorAll('input[name="cFichaTam"]').forEach(x => { x.checked = (c.fichaTamanhos || []).includes(x.value); });
   fkRender();
+  window._fpDraft = c.fichaProdutos ? JSON.parse(JSON.stringify(c.fichaProdutos)) : null; fpResumo();
   set('cNomeRomance', c.nomeRomance || c.nome); set('cCodigoLib', c.codigoLiberacao);
   document.getElementById('cDebFavorita').value = typeof c.debitoFavorita === 'number' ? 'R$ ' + c.debitoFavorita.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
   window._consChip = { como: c.comoChegou || '', cpf: c.cpfStatus || '' }; consRenderChips();
@@ -15030,6 +15226,22 @@ if (!ACTIVE_PROFILE) {
     <div class="modal-title" style="margin-bottom:2px;">Trocar de setor</div>
     <div id="trocSetorNome" style="font-size:13px;color:var(--ink-3);font-weight:600;margin-bottom:16px;"></div>
     <div id="trocSetorOpcoes" style="display:flex;flex-direction:column;gap:10px;"></div>
+  </div>
+</div>
+
+<!-- ══ MODAL: PRODUTOS E TAMANHOS DA CONSULTORA ══ -->
+<div class="modal-overlay" id="modalProdTam" onclick="if(event.target===this)fpCancelar()">
+  <div class="modal-box fp-box">
+    <div class="fp-topo">
+      <div class="fp-topo-l"><div class="fp-tit">Produtos e tamanhos</div><div class="fp-sub" id="fpNome"></div></div>
+      <button type="button" class="modal-close" style="float:none;margin:0;" onclick="fpCancelar()">✕</button>
+    </div>
+    <input type="search" id="fpBusca" class="fp-busca" placeholder="Buscar produto..." oninput="fpBuscar(this.value)" autocomplete="off">
+    <div class="fp-corpo" id="fpLista"></div>
+    <div class="fp-rodape">
+      <button type="button" class="fp-cancel" onclick="fpCancelar()">Cancelar</button>
+      <button type="button" class="fp-salvar" onclick="fpSalvar()">Salvar alterações</button>
+    </div>
   </div>
 </div>
 
