@@ -1285,8 +1285,8 @@ html:not([data-tema="claro"]) .cx-num{background:#2B2620;color:var(--cx-br);}
 .cx-dv b{font-size:20px;font-weight:800;letter-spacing:-.5px;color:var(--cx-tx);}
 .cx-dv small{font-size:13px;font-weight:600;color:var(--cx-tx2);margin-left:1px;}
 .cx-d:first-child .cx-dv b{color:var(--cx-br);}
-.cx-barra{height:6px;border-radius:99px;background:var(--cx-sep);margin-top:7px;overflow:hidden;}
-.cx-barra i{display:block;height:100%;border-radius:99px;background:var(--cx-br);}
+.cx-barra{height:3px;border-radius:99px;background:var(--cx-sep);margin-top:9px;overflow:hidden;max-width:92%;}
+.cx-barra i{display:block;height:100%;border-radius:99px;background:var(--cx-br);opacity:.75;}
 .cx-notas{padding-top:12px;}
 .cx-notas .ac-chips{padding:0!important;}
 .cx-obs{font-size:12.5px;color:var(--cx-tx2);margin-top:8px;line-height:1.4;}
@@ -1298,10 +1298,9 @@ html:not([data-tema="claro"]) .cx-num{background:#2B2620;color:var(--cx-br);}
 html:not([data-tema="claro"]) .cx-gps{background:#0D0D0D;border:1px solid rgba(255,255,255,.12);}
 html:not([data-tema="claro"]) .cx-edit{background:#3A332A;color:#F0E6D5;}
 .cx-sec{display:flex;align-items:center;margin-top:6px;border-top:1px solid var(--cx-sep);}
-.cx-sec button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;background:none;border:0;padding:13px 2px;white-space:nowrap;font-family:inherit;font-size:12px;font-weight:600;color:var(--cx-tx);cursor:pointer;min-width:0;}
+.cx-sec button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:7px;text-align:center;background:none;border:0;padding:13px 2px;white-space:nowrap;font-family:inherit;font-size:12px;font-weight:600;color:var(--cx-tx);cursor:pointer;min-width:0;}
 .cx-sec button svg{color:var(--cx-br);}
-.cx-sec button + button{border-left:1px solid var(--cx-sep);}
-.cx-sec .cx-inat{flex:0 0 44px;color:var(--cx-tx2);font-size:15px;}
+
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -12979,7 +12978,6 @@ function renderGerenciar() {
         + '<div class="cx-sec">'
           + '<button type="button" onclick="abrirTrocarSetor(\'' + c.id + '\')">' + icoTroca + '<span>Trocar setor</span></button>'
           + '<button type="button" onclick="abrirFichaKit(\'' + c.id + '\')">' + icoFicha + '<span>Gerar ficha consultora</span></button>'
-          + '<button type="button" class="cx-inat" aria-label="Inativar" onclick="inativarConsultora(\'' + c.id + '\')">✕</button>'
         + '</div>'
       + '</div>';
     }).join('');
