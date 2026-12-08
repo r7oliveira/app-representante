@@ -14412,7 +14412,7 @@ Gere um relatório com: resumo geral, destaques positivos, pontos de atenção (
 
   const el = document.getElementById('modalRelatorioIAConteudo');
   el.textContent = 'Gerando relatório...';
-  document.getElementById('modalRelatorioIA').classList.add('open');
+  if (!window._relIASilencioso) document.getElementById('modalRelatorioIA').classList.add('open');   // no "Relatório Completo" o texto vai só dentro do PDF
 
   try {
     const resp = await geminiCall(key, {
@@ -14500,7 +14500,9 @@ async function gerarRelatorioCompleto(semIdForcado) {
   mostrarMensagemSucesso('Gerando relatório completo...');
 
   if (DB.config.geminiKey) {
+    window._relIASilencioso = true;
     try { await gerarRelatorioIA(); } catch(e) { console.error('IA falhou, seguindo sem ela:', e); }
+    finally { window._relIASilencioso = false; }
   }
 
   await gerarPDF();
