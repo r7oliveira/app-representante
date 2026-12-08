@@ -5629,6 +5629,9 @@ function acPreencherDaConsultora() {
   acAtualizaLimpar();
 }
 
+function rankEsp(c) { return c && c._compl ? 2 : espKitDe(c) ? 1 : 0; }
+function espGrupoDe(c) { return c && c._compl ? 'Complemento · outra região' : espKitDe(c) ? 'Pegar kit e fechar cadastro' : null; }
+function espTagDe(c) { return c && c._compl ? 'Complemento · ' + (c.regiao || 'outra região') : espKitTxt(c); }
 function espKitDe(c) { return !!(c && (c.pegarKit || c.fecharCadastro)); }
 function espKitTxt(c) { return espKitDe(c) ? 'Pegar kit e fechar cadastro' : ''; }
 function acEspAplicar() {
@@ -9953,7 +9956,8 @@ function abrirModalAdicionarConsultora() {
   if (!disponiveis.length) {
     document.getElementById('modalRegConteudo').innerHTML = `
       <div style="text-align:center;padding:20px;color:var(--ink-3);">Todas as consultoras cadastradas na região "${sem.regiao||''}" já estão nesta semana.</div>
-      <button class="btn-ghost" onclick="fecharModal('modalRegistro');abrirModalConsultora()">+ Cadastrar nova consultora</button>`;
+      <button class="btn-ghost" onclick="fecharModal('modalRegistro');abrirModalConsultora()">+ Cadastrar nova consultora</button>
+      <button class="btn-ghost" onclick="abrirComplementoOutraRegiao()" style="margin-top:8px;">Deixar complemento, consultora de outra região</button>`;
   } else {
     document.getElementById('modalRegConteudo').innerHTML = `
       <div style="font-size:12px;color:var(--ink-3);font-weight:500;margin-bottom:12px;">Toque para adicionar à Semana ${sem.numero}:</div>
@@ -9969,10 +9973,69 @@ function abrirModalAdicionarConsultora() {
           </div>`).join('')}
       </div>
       <div style="height:12px;"></div>
-      <button class="btn-ghost" onclick="fecharModal('modalRegistro');abrirModalConsultora()" style="margin-top:4px;">+ Cadastrar nova consultora</button>`;
+      <button class="btn-ghost" onclick="fecharModal('modalRegistro');abrirModalConsultora()" style="margin-top:4px;">+ Cadastrar nova consultora</button>
+      <button class="btn-ghost" onclick="abrirComplementoOutraRegiao()" style="margin-top:8px;">Deixar complemento, consultora de outra região</button>`;
   }
 
   document.getElementById('modalRegistro').classList.add('open');
+}
+
+
+/* ── Complemento: consultora de OUTRA região que recebe material extra nesta semana ──
+   Fica só em sem.complementos (lista de ids). Não entra em sem.consultoras, então não muda a região dela,
+   não conta nos totais e não sai da semana correta; só aparece no fim dos PDFs de horários desta semana. */
+function complementosDe(sem) {
+  const ids = (sem && sem.complementos) || [];
+  return ids.map(id => DB.consultoras.find(m => m.id === id)).filter(m => m && m.status !== 'inativa')
+    .map(m => ({ ...m, _compl: true, status: 'pendente', vendido: 0, recebido: 0 }));
+}
+function abrirComplementoOutraRegiao() {
+  const sem = getSemanaAtiva(); if (!sem) return;
+  document.getElementById('modalRegTitulo').textContent = 'Complemento · outra região';
+  document.getElementById('modalRegConteudo').innerHTML =
+    '<div style="font-size:12px;color:var(--ink-3);font-weight:500;margin-bottom:10px;">Busque a consultora pelo nome, de qualquer região. Ela só entra no PDF de horários da Semana ' + sem.numero + ' e continua na região dela.</div>'
+    + '<div style="display:flex;align-items:center;gap:10px;border:1.5px solid var(--border);border-radius:14px;padding:0 14px;background:var(--surface);margin-bottom:12px;">'
+    + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="color:var(--ink-3);flex-shrink:0"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'
+    + '<input id="complBusca" type="text" placeholder="Buscar consultora pelo nome..." oninput="complRender()" autocomplete="off" style="flex:1;border:none;outline:none;background:transparent;padding:13px 0;font-size:15px;font-family:var(--font);color:var(--ink);"></div>'
+    + '<div id="complLista" style="display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow-y:auto;"></div>'
+    + '<button class="btn-ghost" onclick="abrirModalAdicionarConsultora()" style="margin-top:12px;">← Voltar</button>';
+  complRender();
+  document.getElementById('modalRegistro').classList.add('open');
+}
+function complRender() {
+  const sem = getSemanaAtiva(); const box = document.getElementById('complLista'); if (!sem || !box) return;
+  const q = ((document.getElementById('complBusca') || {}).value || '').trim().toLowerCase();
+  const sn = x => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const esc = x => String(x == null ? '' : x).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+  const ids = sem.complementos || [];
+  const naSemana = new Set(sem.consultoras.map(c => c.id));
+  const linha = (c, add) => '<div onclick="' + (add ? 'complAdicionar' : 'complRemover') + '(\'' + c.id + '\')" style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface);border-radius:14px;border:1.5px solid ' + (add ? 'var(--border)' : '#526B78') + ';cursor:pointer;">'
+    + '<div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(c.nome) + '</div>'
+    + '<div style="font-size:11px;color:var(--ink-3);">' + esc(c.cidade || '') + (c.regiao ? ' · ' + esc(c.regiao) : '') + '</div></div>'
+    + '<div style="font-size:' + (add ? 18 : 12) + 'px;font-weight:800;color:' + (add ? 'var(--rose)' : '#526B78') + ';">' + (add ? '+' : '✓ Remover') + '</div></div>';
+  const jaAdd = ids.map(id => DB.consultoras.find(m => m.id === id)).filter(Boolean);
+  let html = '';
+  if (jaAdd.length) html += '<div style="font-size:11px;font-weight:800;letter-spacing:.8px;color:#526B78;margin:2px 0;">NESTA SEMANA (' + jaAdd.length + ')</div>' + jaAdd.map(c => linha(c, false)).join('');
+  if (q) {
+    const achadas = DB.consultoras.filter(c => c.status !== 'inativa' && !ids.includes(c.id) && !naSemana.has(c.id) && sn(c.nome).includes(sn(q)))
+      .sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR')).slice(0, 30);
+    html += '<div style="font-size:11px;font-weight:800;letter-spacing:.8px;color:var(--ink-3);margin:8px 0 2px;">RESULTADOS</div>'
+      + (achadas.length ? achadas.map(c => linha(c, true)).join('') : '<div style="text-align:center;padding:16px;color:var(--ink-3);font-size:13px;">Nenhuma consultora encontrada.</div>');
+  } else if (!jaAdd.length) {
+    html += '<div style="text-align:center;padding:16px;color:var(--ink-3);font-size:13px;">Digite o nome para buscar.</div>';
+  }
+  box.innerHTML = html;
+}
+function complAdicionar(id) {
+  const sem = getSemanaAtiva(); if (!sem) return;
+  sem.complementos = sem.complementos || [];
+  if (!sem.complementos.includes(id)) sem.complementos.push(id);
+  save(); complRender();
+}
+function complRemover(id) {
+  const sem = getSemanaAtiva(); if (!sem) return;
+  sem.complementos = (sem.complementos || []).filter(x => x !== id);
+  save(); complRender();
 }
 
 function adicionarUmaConsultora(id) {
@@ -13642,7 +13705,8 @@ async function gerarPDFListaDia(diaLabel) {
   const semDia = !todosDias && (!diaLabel || diaLabel === 'Sem dia definido');
   const ordDiaPdf = c => { const i = DIAS_ORDEM_ROTA.indexOf(c.diaMelhor); return i === -1 ? 99 : i; };
   const lista = consultorasVisiveisDe(sem).filter(c => todosDias ? true : semDia ? !c.diaMelhor : c.diaMelhor === diaLabel)
-    .sort((a, b) => (espKitDe(a) ? 1 : 0) - (espKitDe(b) ? 1 : 0) || (todosDias && !espKitDe(a) && !espKitDe(b) ? ordDiaPdf(a) - ordDiaPdf(b) : 0) || minutosDoHorario(a.horarioMelhor) - minutosDoHorario(b.horarioMelhor) || (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
+    .concat(complementosDe(sem))
+    .sort((a, b) => rankEsp(a) - rankEsp(b) || (todosDias && !rankEsp(a) && !rankEsp(b) ? ordDiaPdf(a) - ordDiaPdf(b) : 0) || minutosDoHorario(a.horarioMelhor) - minutosDoHorario(b.horarioMelhor) || (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
   if (!lista.length) { alert('Nenhuma consultora nesse dia.'); return; }
   let jsPDFClass;
   try { jsPDFClass = await _garantirJsPDF(); }
@@ -13679,8 +13743,8 @@ async function gerarPDFListaDia(diaLabel) {
   const RESERVA = 16;                                              // espaço do total no fim
   // "Todos os dias": uma faixa de título por dia (melhor dia salvo), ex.: "Quarta-feira · 03 de dezembro · 5 consultoras"
   const BH = 6.5;
-  const diaDe = c => espKitDe(c) ? 'Pegar kit e fechar cadastro' : (c.diaMelhor || 'Sem dia definido');
-  const nGrupos = todosDias ? new Set(lista.map(diaDe)).size : (lista.some(espKitDe) ? 1 : 0);
+  const diaDe = c => espGrupoDe(c) || c.diaMelhor || 'Sem dia definido';
+  const nGrupos = todosDias ? new Set(lista.map(diaDe)).size : new Set(lista.map(espGrupoDe).filter(Boolean)).size;
   const disponivel = (LIM - RESERVA) - y - nGrupos * BH;
   const rowH = Math.max(4.9, Math.min(10.5, disponivel / lista.length));   // cabem até ~49 consultoras numa folha só
   const fNome = rowH >= 9 ? 11 : rowH >= 7 ? 9.5 : rowH >= 5.6 ? 8 : 7;
@@ -13726,11 +13790,11 @@ async function gerarPDFListaDia(diaLabel) {
   let totPix = 0, totDin = 0;
   let kGrupo = 0;
   lista.forEach((c, i) => {
-    const novoDia = todosDias ? (i === 0 || diaDe(c) !== diaDe(lista[i - 1])) : (espKitDe(c) && (i === 0 || !espKitDe(lista[i - 1])));
+    const novoDia = todosDias ? (i === 0 || diaDe(c) !== diaDe(lista[i - 1])) : (espGrupoDe(c) && (i === 0 || espGrupoDe(lista[i - 1]) !== espGrupoDe(c)));
     if (novoDia) kGrupo = 0;
     if (y + rowH + (novoDia ? BH : 0) > LIM - RESERVA + 0.5) { doc.addPage(); y = cabecalhoColunas(16); }
     if (novoDia) {
-      const dtG = espKitDe(c) ? null : dataDoDiaDaSemana(sem, c.diaMelhor);
+      const dtG = espGrupoDe(c) ? null : dataDoDiaDaSemana(sem, c.diaMelhor);
       const qG = lista.filter(x => diaDe(x) === diaDe(c)).length;
       doc.setFillColor(...CH); doc.rect(M, y, W - M * 2, BH - 0.8, 'F');
       doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(255, 255, 255);
@@ -13743,7 +13807,7 @@ async function gerarPDFListaDia(diaLabel) {
     const base = y + rowH / 2 + fNome * 0.12;
     doc.setFont('helvetica', 'normal'); doc.setFontSize(Math.max(7, fNome - 2)); doc.setTextColor(...TX2); doc.text(String(i + 1), xNum, base);
     doc.setFont('helvetica', 'bold'); doc.setFontSize(Math.max(7.5, fNome - 1)); doc.setTextColor(...CH); doc.text(c.horarioMelhor || '--:--', xHora, base);
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(fNome); doc.setTextColor(...TX); doc.text(cortar(c.nome, xPix - xNome - 11), xNome, base);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(fNome); doc.setTextColor(...TX); doc.text(cortar(c.nome + (c._compl && c.regiao ? '  (' + c.regiao + ')' : ''), xPix - xNome - 11), xNome, base);
     const _rem = !!(c.remarcarSemana || c.remarcarMes), _ok = !_rem && c.status === 'concluida';
     if (_rem || _ok) { iconeStatus(_rem ? 'rem' : 'ok', xPix - 4.5, y + rowH / 2, rIcone); if (_rem) temStatus.rem = true; else temStatus.ok = true; }
     const sp = (c.recebido || 0) > 0 ? splitRecebido(c) : { pix: 0, din: 0 };
@@ -13782,7 +13846,8 @@ async function gerarPDFDiaAtendimento(diaLabel) {
   const semDia = !todosDias && (!diaLabel || diaLabel === 'Sem dia definido');
   const ordDiaPdf = c => { const i = DIAS_ORDEM_ROTA.indexOf(c.diaMelhor); return i === -1 ? 99 : i; };
   const lista = consultorasVisiveisDe(sem).filter(c => todosDias ? true : semDia ? !c.diaMelhor : c.diaMelhor === diaLabel)
-    .sort((a, b) => (espKitDe(a) ? 1 : 0) - (espKitDe(b) ? 1 : 0) || (todosDias && !espKitDe(a) && !espKitDe(b) ? ordDiaPdf(a) - ordDiaPdf(b) : 0) || minutosDoHorario(a.horarioMelhor) - minutosDoHorario(b.horarioMelhor) || (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
+    .concat(complementosDe(sem))
+    .sort((a, b) => rankEsp(a) - rankEsp(b) || (todosDias && !rankEsp(a) && !rankEsp(b) ? ordDiaPdf(a) - ordDiaPdf(b) : 0) || minutosDoHorario(a.horarioMelhor) - minutosDoHorario(b.horarioMelhor) || (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
   if (!lista.length) { alert('Nenhuma consultora nesse dia.'); return; }
   let jsPDFClass;
   try { jsPDFClass = await _garantirJsPDF(); }
@@ -13863,7 +13928,7 @@ async function gerarPDFDiaAtendimento(diaLabel) {
     doc.setFillColor(...NEU); doc.roundedRect(W - M - 4 - wSt, y + 3.5, wSt, 5.6, 2.8, 2.8, 'F');
     doc.setFont('helvetica', 'bold'); doc.setTextColor(...stCor); doc.text(stTxt, W - M - 4 - wSt / 2, y + 7.3, { align: 'center' });
     doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(...TX);
-    const tagK = espKitTxt(c).toUpperCase();
+    const tagK = espTagDe(c).toUpperCase();
     doc.setFontSize(7.5); const wTag = tagK ? doc.getTextWidth(tagK) + 3 : 0; doc.setFontSize(11);
     const nomeTx = cortar(c.nome, W - M - 4 - wSt - xN - 3 - wTag);
     doc.text(nomeTx, xN, y + 8.3);
