@@ -13848,7 +13848,22 @@ async function gerarPDFListaDia(diaLabel) {
     const base = y + rowH / 2 + fNome * 0.12;
     doc.setFont('helvetica', 'normal'); doc.setFontSize(Math.max(7, fNome - 2)); doc.setTextColor(...TX2); doc.text(String(i + 1), xNum, base);
     doc.setFont('helvetica', 'bold'); doc.setFontSize(Math.max(7.5, fNome - 1)); doc.setTextColor(...CH); doc.text(c.horarioMelhor || '--:--', xHora, base);
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(fNome); doc.setTextColor(...TX); doc.text(cortar(c.nome + (c._compl && c.regiao ? '  (' + c.regiao + ')' : ''), xPix - xNome - 11), xNome, base);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(fNome); doc.setTextColor(...TX);
+    {
+      // cidade ao lado do nome, em amarelo discreto
+      const cidTxt = tituloCase(String(c.cidade || (DB.consultoras.find(x => x.id === c.id) || {}).cidade || '').trim());
+      const dispW = xPix - xNome - 11;
+      let cidW = 0;
+      if (cidTxt) { doc.setFont('helvetica', 'normal'); doc.setFontSize(Math.max(6.5, fNome - 3.5)); cidW = Math.min(doc.getTextWidth(cidTxt), 30) + 3; }
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(fNome); doc.setTextColor(...TX);
+      const nomeTxt = cortar(c.nome, dispW - cidW);
+      doc.text(nomeTxt, xNome, base);
+      if (cidTxt) {
+        const xC = xNome + doc.getTextWidth(nomeTxt) + 3;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(Math.max(6.5, fNome - 3.5)); doc.setTextColor(201, 160, 70);
+        doc.text(cortar(cidTxt, xNome + dispW - xC), xC, base);
+      }
+    }
     const _rem = !!(c.remarcarSemana || c.remarcarMes), _ok = !_rem && c.status === 'concluida';
     if (_rem || _ok) { iconeStatus(_rem ? 'rem' : 'ok', xPix - 4.5, y + rowH / 2, rIcone); if (_rem) temStatus.rem = true; else temStatus.ok = true; }
     const sp = (c.recebido || 0) > 0 ? splitRecebido(c) : { pix: 0, din: 0 };
