@@ -2009,9 +2009,16 @@ html[data-tema="claro"][data-tema] body #bottomNav.bottom-nav .nav-item.active s
       </div>
 
       <!-- Critério: Parou de vender (inativa) -->
-      <div class="crit-row-atend" onclick="toggleCrit('parouDeVender')" style="display:flex;align-items:center;gap:12px;padding:11px 16px;cursor:pointer;">
+      <div class="crit-row-atend" onclick="toggleCrit('parouDeVender')" style="display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--border);cursor:pointer;">
         <div class="crit-chk" id="chk-parouDeVender" style="width:22px;height:22px;border-radius:50%;background:var(--surface);border:1.5px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;"></div>
         <div style="flex:1;font-size:13px;font-weight:600;color:var(--ink-3);" id="lbl-parouDeVender">Parou de vender (colocar como inativa)</div>
+        <div style="font-size:11px;font-weight:700;color:var(--ink-3);">—</div>
+      </div>
+
+      <!-- Critério: Parou de vender (SPC) — não entra nas inativas, vai para "Inativas (SPC)" -->
+      <div class="crit-row-atend" onclick="toggleCritSpc()" style="display:flex;align-items:center;gap:12px;padding:11px 16px;cursor:pointer;">
+        <div class="crit-chk" id="chk-parouSpc" style="width:22px;height:22px;border-radius:50%;background:var(--surface);border:1.5px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;"></div>
+        <div style="flex:1;font-size:13px;font-weight:600;color:var(--ink-3);" id="lbl-parouSpc">Parou de vender (spc)</div>
         <div style="font-size:11px;font-weight:700;color:var(--ink-3);">—</div>
       </div>
     </div>
@@ -3282,6 +3289,7 @@ html[data-tema="claro"][data-tema] body #bottomNav.bottom-nav .nav-item.active s
         <div class="tile-sub">Ver inativas →</div>
       </button>
     </div>
+    <button type="button" onclick="abrirInativasTodas('spc')" style="display:flex;align-items:center;justify-content:space-between;width:100%;margin:-8px 0 16px;padding:12px 16px;background:transparent;border:1px solid var(--border);border-radius:16px;font-family:var(--font);font-size:13px;font-weight:700;color:var(--ink-2,var(--ink));cursor:pointer;"><span>Inativas (SPC) · <span id="gerInativasSpc">0</span></span><span style="color:var(--ink-3);">Ver →</span></button>
 
     <!-- Setores + semana de atendimento de cada um -->
     <div id="gerSecaoRegioes" style="margin-bottom:14px;">
@@ -3340,7 +3348,7 @@ html[data-tema="claro"][data-tema] body #bottomNav.bottom-nav .nav-item.active s
 <div class="view" id="view-inativas-todas">
   <div style="background:var(--ink);padding:calc(16px + env(safe-area-inset-top)) 20px 24px;flex-shrink:0;">
     <button onclick="goBack()" style="color:var(--rose);font-size:13px;font-weight:700;background:none;border:none;cursor:pointer;margin-bottom:10px;display:block;">← Voltar</button>
-    <div style="color:white;font-size:26px;font-weight:800;font-family:var(--font-serif);">Consultoras inativas</div>
+    <div style="color:white;font-size:26px;font-weight:800;font-family:var(--font-serif);" id="inativasTodasTitulo">Consultoras inativas</div>
     <div style="color:rgba(255,255,255,.75);font-size:12.5px;margin-top:2px;" id="inativasTodasSub">Todas as regiões</div>
   </div>
   <div class="scroll-body" style="padding:16px 16px 80px;">
@@ -9827,7 +9835,7 @@ function renderSemana() {
     const cls = (especial === 'inativa' || especial === 'mes' || especial === 'semana') ? 'done' : st === 'concluida' ? 'done' : isNext ? 'next' : c.debito > 0 ? 'alert' : '';
     const avCls = (especial === 'inativa' || especial === 'mes' || especial === 'semana') ? 'av-done' : st === 'concluida' ? 'av-done' : c.debito > 0 ? 'av-alert' : 'av-default';
     const avTxt = especial === 'inativa' ? '✕' : especial ? '↻' : st === 'concluida' ? '✓' : c.debito > 0 ? '!' : iniciais(c.nome);
-    const badge = especial === 'inativa' ? '<div class="c-badge b-done">Inativa</div>'
+    const badge = especial === 'inativa' ? '<div class="c-badge b-done">' + (c.parouSpc ? 'SPC' : 'Inativa') + '</div>'
                 : especial === 'mes' ? '<div class="c-badge b-done">Remarcada · mês</div>'
                 : especial === 'semana' ? '<div class="c-badge b-done">Remarcada · semana</div>'
                 : st === 'concluida' ? '<div class="c-badge b-done">Concluída</div>'
@@ -9838,7 +9846,7 @@ function renderSemana() {
     // Sub: dia + horário para pendentes
     let sub = '';
     if (especial === 'inativa') {
-      sub = 'Parou de vender · marcada como inativa';
+      sub = c.parouSpc ? 'Parou de vender · SPC' : 'Parou de vender · marcada como inativa';
     } else if (especial === 'mes') {
       sub = 'Remarcada para o próximo mês';
     } else if (especial === 'semana') {
@@ -9878,7 +9886,7 @@ function renderSemana() {
 
     // Situação do atendimento
     let stTxt = 'Atendimento pendente', stCls = 'pend';
-    if (especial === 'inativa') { stTxt = 'Inativa'; stCls = 'neut'; }
+    if (especial === 'inativa') { stTxt = c.parouSpc ? 'SPC' : 'Inativa'; stCls = 'neut'; }
     else if (especial === 'mes') { stTxt = 'Remarcada · mês'; stCls = 'neut'; }
     else if (especial === 'semana') { stTxt = 'Remarcada · semana'; stCls = 'neut'; }
     else if (passo3Feito) { stTxt = 'Atendimento concluído'; stCls = 'conc'; }
@@ -9909,7 +9917,7 @@ function renderSemana() {
       ? '<div class="at-nova">' + icUser + '<div><b>Nova consultora</b>' + (mestre.codigoLiberacao ? '<span>Liberada · Código ' + String(mestre.codigoLiberacao).replace(/[<>&"]/g, '') + '</span>' : '') + '</div></div>' : '';
     const tags = [];
     const etq = (cl, txt) => tags.push('<span class="at-tag ' + cl + '">' + txt + '</span>');
-    if (especial === 'inativa') etq('am', 'Parou de vender');
+    if (especial === 'inativa') etq('am', c.parouSpc ? 'Parou de vender (SPC)' : 'Parou de vender');
     else if (especial === 'mes') etq('am', 'Remarcada p/ o próximo mês');
     else if (especial === 'semana') etq('am', 'Remarcada p/ a próxima semana');
 
@@ -10243,10 +10251,30 @@ function fecharAtendimento() {
   irListaConsultoras();
 }
 
+function toggleCritSpc() {
+  const sem = getSemanaAtiva();
+  const cons = sem && atendConsId ? sem.consultoras.find(c => c.id === atendConsId) : null;
+  if (!cons) return;
+  const mestre = DB.consultoras.find(c => c.id === cons.id);
+  if (cons.parouSpc) {                       // desmarcar: volta ativa
+    cons.parouSpc = false; cons.parouDeVender = false;
+    if (mestre) { mestre.status = 'ativa'; mestre.spc = false; }
+    save(); atualizarScoreAtend(cons); return;
+  }
+  if (!cons.parouDeVender) toggleCrit('parouDeVender');   // mesmo efeito de "parou de vender" (zera pontos, sai da semana)
+  cons.parouSpc = true;
+  if (mestre) { mestre.status = 'inativa'; mestre.spc = true; }
+  save(); atualizarScoreAtend(cons);
+}
+
 function toggleCrit(campo) {
   const sem = getSemanaAtiva();
   const cons = sem && atendConsId ? sem.consultoras.find(c => c.id === atendConsId) : null;
   if (!cons) return;
+  if (campo === 'parouDeVender' && cons.parouSpc) {   // estava em SPC e tocou em "inativa": troca de SPC para inativa comum
+    cons.parouSpc = false; cons.parouDeVender = false;
+    const mm = DB.consultoras.find(c => c.id === cons.id); if (mm) mm.spc = false;
+  }
   cons[campo] = !cons[campo];
 
   // "Remarcar p/ próxima semana", "Remarcar p/ próximo mês" e "Parou de vender" são
@@ -10356,7 +10384,8 @@ function desfazerRemarcacaoRegiao(cons, sem) {
 
 function desfazerParouDeVender(cons) {
   const mestre = DB.consultoras.find(c => c.id === cons.id);
-  if (mestre) mestre.status = 'ativa';
+  cons.parouSpc = false;
+  if (mestre) { mestre.status = 'ativa'; mestre.spc = false; }
 }
 
 function atualizarScoreAtend(cons) {
@@ -10382,12 +10411,13 @@ function atualizarScoreAtend(cons) {
     { id:'consultoraNova',      pts:'—',   neg:false },
     { id:'consultoraNovaJaVende', pts:'—',  neg:false },
     { id:'parouDeVender',       pts:'—',   neg:true  },
+    { id:'parouSpc',            pts:'—',   neg:true  },
   ];
 
   crits.forEach(({ id, neg }) => {
     const chk = document.getElementById('chk-' + id);
     const lbl = document.getElementById('lbl-' + id);
-    const ativo = !!cons[id];
+    const ativo = id === 'parouDeVender' ? (!!cons.parouDeVender && !cons.parouSpc) : !!cons[id];
     if (!chk || !lbl) return;
 
     if (ativo) {
@@ -12200,7 +12230,7 @@ async function buscarFechamentoGeral(numero) {
 
       const cadastro = data.consultoras || [];
       const ativasTablet   = cadastro.filter(c => c.status !== 'inativa').length;
-      const inativasTablet = cadastro.filter(c => c.status === 'inativa').length;
+      const inativasTablet = cadastro.filter(c => c.status === 'inativa' && !c.spc).length;
       const novaTablet = (sem && sem.dataInicio)
         ? cadastro.filter(c => c.criadoEm && c.criadoEm >= sem.dataInicio).length
         : 0;
@@ -13116,7 +13146,8 @@ function gerAtualizarResumo(regiao) {
   const doSetor = ativasTodas.filter(c => c.regiao === regiao);
   set('gerAtivas', doSetor.length);
   set('gerAtivasSub', 'de ' + ativasTodas.length + ' no total');
-  set('gerInativas', DB.consultoras.filter(c => c.status === 'inativa').length);
+  set('gerInativas', DB.consultoras.filter(c => c.status === 'inativa' && !c.spc).length);
+  set('gerInativasSpc', DB.consultoras.filter(c => c.status === 'inativa' && c.spc).length);
 }
 // deixa o setor escolhido no meio da fileira (que rola de lado)
 function gerCentralizarSetor() {
@@ -13132,7 +13163,8 @@ function trocarRegiaoGerenciar(regiao) {
   renderGerenciar();
 }
 
-function abrirInativasTodas() {
+function abrirInativasTodas(modo) {
+  window._inativaModo = modo === 'spc' ? 'spc' : '';
   window._inativaCidade = '';
   renderInativasTodas();
   goTo('inativas-todas');
@@ -13145,13 +13177,15 @@ function cidadeBaseDe(c) {
 }
 function filtrarInativasCidade(cidade) { window._inativaCidade = window._inativaCidade === cidade ? '' : cidade; renderInativasTodas(); }   // tocar de novo desmarca
 function renderInativasTodas() {
-  const inativas = DB.consultoras.filter(c => c.status === 'inativa');
-  document.getElementById('inativasTodasSub').textContent = inativas.length + (inativas.length === 1 ? ' consultora inativa' : ' consultoras inativas') + ' · por cidade';
+  const spcModo = window._inativaModo === 'spc';
+  const inativas = DB.consultoras.filter(c => c.status === 'inativa' && (spcModo ? !!c.spc : !c.spc));
+  const tt = document.getElementById('inativasTodasTitulo'); if (tt) tt.textContent = spcModo ? 'Consultoras inativas (SPC)' : 'Consultoras inativas';
+  document.getElementById('inativasTodasSub').textContent = inativas.length + (inativas.length === 1 ? ' consultora' : ' consultoras') + (spcModo ? ' em SPC' : ' inativa' + (inativas.length === 1 ? '' : 's')) + ' · por cidade';
   const el = document.getElementById('listaInativasTodas');
   const rowC = document.getElementById('inativasCidadesRow');
   if (!inativas.length) {
     if (rowC) { rowC.innerHTML = ''; rowC.style.display = 'none'; }
-    el.innerHTML = '<div style="text-align:center;padding:30px 16px;color:var(--ink-3);font-size:13px;">Nenhuma consultora inativa no momento.</div>';
+    el.innerHTML = '<div style="text-align:center;padding:30px 16px;color:var(--ink-3);font-size:13px;">' + (spcModo ? 'Nenhuma consultora em SPC no momento.' : 'Nenhuma consultora inativa no momento.') + '</div>';
     return;
   }
   const porCidade = {};
@@ -14166,7 +14200,7 @@ function inativarConsultora(id) {
 
 function reativarConsultora(id) {
   const c = DB.consultoras.find(x => x.id === id);
-  if (c) { c.status = 'ativa'; save(); renderGerenciar(); }
+  if (c) { c.status = 'ativa'; c.spc = false; save(); renderGerenciar(); }
 }
 
 // true quando quem vende é outra pessoa (o nome do cadastro na Romance é diferente do nome de quem vende)
