@@ -7961,9 +7961,12 @@ async function gerarFichaConsultora(kitKey) {
     doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.setTextColor(...TX); doc.text(cortar(valor, x + larg - xv - 1), xv + 1, y - 0.3);
   };
   secao('IDENTIFICAÇÃO', 32);
-  campo('CONSULTORA:', c.nome || '', M, 41, 116);
+  // se quem vende é outra pessoa: CONSULTORA = nome do cadastro; "VENDE:" = quem vende (no espaço livre ao lado do CPF)
+  const _outra = vendeOutra(c);
+  campo('CONSULTORA:', (_outra ? c.nomeRomance : c.nome) || '', M, 41, 116);
   campo('CIDADE:', c.cidade || '', M + 122, 41, 64);
-  campo('CPF:', c.cpf || '', M, 50, 116);
+  campo('CPF:', c.cpf || '', M, 50, _outra ? 58 : 116);
+  if (_outra) campo('VENDE:', c.nome || '', M + 62, 50, 54);
   campo('SETOR:', c.regiao || '', M + 122, 50, 64);
   campo('TELEFONE:', c.telefone ? fmtTelefone(c.telefone) : '', M, 59, 116);
 
