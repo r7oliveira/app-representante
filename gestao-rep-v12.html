@@ -2603,6 +2603,7 @@ html[data-tema="claro"][data-tema] body #bottomNav.bottom-nav .nav-item.active s
           </div>
         </div>
 
+        <button class="btn-ghost" id="apBtnRelatorio" style="width:100%;margin-bottom:8px;" onclick="adminGerarRelatorioPessoa()">📄 Gerar relatório desta semana</button>
         <button class="btn-primary" style="width:100%;margin-bottom:8px;" onclick="abrirAdminCriarSemana()">+ Criar Semana para esta pessoa</button>
         <button class="btn-ghost" style="width:100%;" onclick="abrirAdminRegioes()">⚙️ Configurações desta pessoa</button>
       </div>
@@ -4225,6 +4226,7 @@ function validarPin() {
   if (_loginPinAtual === _loginPessoaSelecionada.pin) {
     const perfil = { id: _loginPessoaSelecionada.id, nome: _loginPessoaSelecionada.nome, role: _loginPessoaSelecionada.role };
     localStorage.removeItem('rep_perfil_gestor_origem');
+    try { localStorage.setItem('rep_puxar_servidor_' + perfil.id, '1'); } catch (e) {}   // entrou neste aparelho: primeiro puxa o que está no servidor
     localStorage.setItem('rep_active_profile', JSON.stringify(perfil));
     location.reload();
   } else {
@@ -6216,6 +6218,7 @@ function corrigirDebitosExternosSemana36() {
 let _db = null;
 let _docRef = null;
 let _syncTimeout = null;
+let _syncPronto = false;   // só envia ao servidor depois de ter conferido o que já existe lá (evita um aparelho em branco/velho sobrescrever)
 
 async function initFirebase() {
   if (!USER_ID) return; // admin não tem doc próprio — usa initFirebaseAdmin()
@@ -6230,11 +6233,18 @@ async function initFirebase() {
     _db = firebase.firestore();
     _docRef = _db.collection('representantes').doc(USER_ID);
 
-    // Carrega dados do Firestore
-    const snap = await _docRef.get();
+    // Carrega dados do Firestore (do servidor, não de cache antigo)
+    let snap;
+    try { snap = await _docRef.get({ source: 'server' }); } catch (eSrv) { snap = await _docRef.get(); if (!snap.exists || snap.metadata.fromCache) throw eSrv; }
+    const flagPuxar = 'rep_puxar_servidor_' + USER_ID;
+    let puxarServidor = false; try { puxarServidor = localStorage.getItem(flagPuxar) === '1'; } catch (e) {}
     if (snap.exists) {
       const remoto = snap.data();
-      if (deveAdotarRemoto(remoto)) {
+      if (puxarServidor && temDadosDeTrabalho(remoto)) {        // acabou de entrar neste aparelho: o servidor vale
+        adotarRemoto(remoto);
+        renderSemana();
+        console.log('Dados puxados do servidor (primeiro acesso neste aparelho)');
+      } else if (deveAdotarRemoto(remoto)) {
         adotarRemoto(remoto);
         renderSemana();
         console.log('Dados carregados do Firebase');
@@ -6246,6 +6256,9 @@ async function initFirebase() {
       await _docRef.set(DB);
       console.log('Dados iniciais enviados ao Firebase');
     }
+    try { localStorage.removeItem(flagPuxar); } catch (e) {}
+    _syncPronto = true;
+    if (_pendingSave) _flushSaveAgora();
 
     // Só depois de alinhar com o servidor é seguro rodar a migração (antes ela rodava
     // em cima de uma cópia local possivelmente desatualizada e "furava a fila").
@@ -6270,10 +6283,13 @@ async function initFirebase() {
     sincronizarEstrelasIndicacoes();
   } catch(e) {
     console.error('Firebase erro:', e);
+    _syncPronto = false; _docRef = null;      // sem conferir o servidor, nada é enviado
     document.getElementById('syncStatus').textContent = '● Local';
     document.getElementById('syncStatus').style.color = '#FFD060';
+    clearTimeout(window._retryInitFb); window._retryInitFb = setTimeout(initFirebase, 8000);   // tenta de novo sozinho
   }
 }
+window.addEventListener('online', () => { if (!_syncPronto && USER_ID) initFirebase(); });
 
 // Puxa manualmente os dados mais recentes do Firestore. Útil quando o app fica muito
 // tempo aberto e a conexão em tempo real trava (mostra "Sincronizado" mas fica com
@@ -6281,7 +6297,7 @@ async function initFirebase() {
 async function forcarSincronizacao() {
   const el = document.getElementById('syncStatus');
   if (!el) return;
-  if (!_docRef) {
+  if (!_docRef || !_syncPronto) {
     // Nunca conseguiu conectar nessa sessão — tenta iniciar o Firebase do zero
     el.textContent = '● Conectando...';
     el.style.color = 'rgba(255,255,255,.6)';
@@ -6401,10 +6417,14 @@ async function sincronizarManual() {
 let _pendingSave = false;
 
 async function _flushSaveAgora() {
-  if (!_docRef || !_pendingSave) return;
+  if (!_docRef || !_pendingSave || !_syncPronto) return;
   clearTimeout(_syncTimeout);
   _pendingSave = false;
   try {
+    if (!temDadosDeTrabalho(DB)) {   // aparelho em branco nunca apaga o servidor
+      const sv = await _docRef.get({ source: 'server' });
+      if (sv.exists && temDadosDeTrabalho(sv.data())) { adotarRemoto(sv.data()); renderSemana(); return; }
+    }
     await _docRef.set(DB);
     const el = document.getElementById('syncStatus');
     if (el) { el.textContent = '● Sincronizado'; el.style.color = '#6EF0B0'; }
@@ -6654,6 +6674,42 @@ function adminSalvarEdicaoSemana() {
     fecharModal('modalAdminEditarSemana');
     renderAdminPessoa();
   }).catch(e => alert('Erro ao salvar: ' + e.message));
+}
+
+// Relatório completo (o mesmo PDF da pessoa) da semana escolhida, gerado direto do acesso do administrador.
+// Troca o DB só durante a geração (nada é salvo) e devolve no fim.
+async function adminGerarRelatorioPessoa() {
+  const id = _adminPessoaAtual; const data = _adminDB[id]; const op = PESSOAS.find(p => p.id === id);
+  if (!data || !(data.semanas || []).length) { alert('Nenhuma semana registrada para gerar o relatório.'); return; }
+  const semId = (document.getElementById('apSemanaSelect') || {}).value;
+  if (!data.semanas.some(s => s.id === semId)) { alert('Escolha uma semana.'); return; }
+  const btn = document.getElementById('apBtnRelatorio'); if (btn) { btn.disabled = true; btn.style.opacity = '.6'; }
+  const original = DB;
+  DB = Object.assign({}, data, {
+    consultoras: data.consultoras || [],
+    semanas: data.semanas,
+    config: Object.assign({}, data.config || {}, {
+      nomeTablet: op ? op.nome : '',
+      geminiKey: (data.config && data.config.geminiKey) || (original.config && original.config.geminiKey) || ''
+    })
+  });
+  try {
+    renderRelatorio();
+    const selEl = document.getElementById('relSemanaSelect'); if (selEl) selEl.value = semId;
+    mostrarMensagemSucesso('Gerando relatório de ' + (op ? op.nome : '') + '...');
+    if (DB.config.geminiKey) {
+      window._relIASilencioso = true;
+      try { await gerarRelatorioIA(); } catch (e) { console.error('IA falhou, seguindo sem ela:', e); }
+      finally { window._relIASilencioso = false; }
+    }
+    await gerarPDF();
+    mostrarMensagemSucesso('✓ Relatório gerado!');
+  } catch (e) {
+    alert('Erro ao gerar o relatório: ' + e.message);
+  } finally {
+    DB = original;
+    if (btn) { btn.disabled = false; btn.style.opacity = ''; }
+  }
 }
 
 function renderAdminPessoa() {
